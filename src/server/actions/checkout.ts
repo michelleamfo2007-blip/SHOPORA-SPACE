@@ -39,10 +39,6 @@ function parsePin(latRaw: FormDataEntryValue | null, lngRaw: FormDataEntryValue 
   return { lat, lng }
 }
 
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
-}
-
 export async function processCheckoutAction(formData: FormData) {
   const storeId = formData.get("storeId") as string
   const email = formData.get("email") as string
@@ -356,21 +352,6 @@ export async function processCheckoutAction(formData: FormData) {
         )
       }
     })
-
-    emailPromises.push(
-      resend.emails.send({
-        from: "Shopora System <orders@shopora.space>",
-        to: "shoporaspace@gmail.com",
-        subject: `Platform Sale: ${store.name}`,
-        html: `
-          <p>A new order was placed on a tenant's store.</p>
-          <p><strong>Store:</strong> ${escapeHtml(store.name)} (${escapeHtml(store.slug)})</p>
-          <p><strong>Amount:</strong> ${escapeHtml(totalLabel)}</p>
-          <p><strong>Delivery:</strong> ${escapeHtml(deliveryMethod === "SHOPORA" ? `Shopora · GHS ${shippingAmount.toFixed(2)} (pay rider on arrival)` : "Vendor arranges")}</p>
-          <p><strong>Reference:</strong> ${escapeHtml(reference)}</p>
-        `
-      })
-    )
 
     await Promise.all(emailPromises)
   } catch (err) {
