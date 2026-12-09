@@ -36,11 +36,18 @@ async function rehost(url, storeId) {
 
 let moved = 0
 
-for (const store of await db.store.findMany({ select: { id: true, logoUrl: true } })) {
+for (const store of await db.store.findMany({ select: { id: true, logoUrl: true, heroImage: true } })) {
+  const patch = {}
   if (store.logoUrl && isSupabaseUrl(store.logoUrl)) {
-    const url = await rehost(store.logoUrl, store.id)
-    await db.store.update({ where: { id: store.id }, data: { logoUrl: url } })
+    patch.logoUrl = await rehost(store.logoUrl, store.id)
     moved++
+  }
+  if (store.heroImage && isSupabaseUrl(store.heroImage)) {
+    patch.heroImage = await rehost(store.heroImage, store.id)
+    moved++
+  }
+  if (Object.keys(patch).length) {
+    await db.store.update({ where: { id: store.id }, data: patch })
   }
 }
 
