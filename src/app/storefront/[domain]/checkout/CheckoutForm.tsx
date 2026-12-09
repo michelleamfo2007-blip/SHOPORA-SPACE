@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { useCart } from "@/lib/cart"
 import { validateCustomerEmail } from "@/lib/email-address"
+import { sendCheckoutEmailCodeAction } from "@/server/actions/checkout-email-code"
 import { processCheckoutAction } from "@/server/actions/checkout"
 import { quoteShoporaDeliveryAction } from "@/server/actions/shopora-delivery"
 import { PlaceAutocomplete } from "@/components/storefront/PlaceAutocomplete"
@@ -103,6 +104,7 @@ type DeliveryQuoteView = {
 
 export function CheckoutForm({
   storeId,
+  storeName,
   currency,
   paymentSetting,
   deliveryPolicy,
@@ -110,6 +112,7 @@ export function CheckoutForm({
   shoporaDeliveryEnabled,
 }: {
   storeId: string
+  storeName: string
   currency: string
   paymentSetting: any
   deliveryPolicy?: string | null
@@ -137,6 +140,11 @@ export function CheckoutForm({
   const [lastName, setLastName] = useState(saved?.lastName ?? "")
   const [restored, setRestored] = useState(!!saved)
   const [pin, setPin] = useState<Pin | null>(null)
+  const [emailVerificationCode, setEmailVerificationCode] = useState("")
+  const [codeSent, setCodeSent] = useState(false)
+  const [sendingCode, setSendingCode] = useState(false)
+  const [codeMessage, setCodeMessage] = useState<string | null>(null)
+  const [codeMessageOk, setCodeMessageOk] = useState(false)
 
   function forgetDetails() {
     localStorage.removeItem(SAVED_DETAILS_KEY)
@@ -148,6 +156,33 @@ export function CheckoutForm({
     setCity(shoporaDeliveryEnabled ? "Accra" : "")
     setCountry("Ghana")
     setRestored(false)
+    setEmailVerificationCode("")
+    setCodeSent(false)
+    setCodeMessage(null)
+    setCodeMessageOk(false)
+  }
+
+  async function requestEmailCode() {
+    setCodeMessage(null)
+    setCodeMessageOk(false)
+    const emailCheck = validateCustomerEmail(email)
+    if (!emailCheck.ok) {
+      setCodeMessage(emailCheck.error)
+      return
+    }
+    setSendingCode(true)
+    try {
+      const result = await sendCheckoutEmailCodeAction(storeId, emailCheck.email, storeName)
+      if ("error" in result) {
+        setCodeMessage(result.error ?? "Could not send code.")
+        return
+      }
+      setCodeSent(true)
+      setCodeMessageOk(true)
+      setCodeMessage(`We sent a 6-digit code to ${emailCheck.email}. Check spam if you don't see it.`)
+    } finally {
+      setSendingCode(false)
+    }
   }
 
   useEffect(() => {
@@ -224,6 +259,7 @@ export function CheckoutForm({
         return
       }
       formData.set("email", emailCheck.email)
+      formData.set("emailVerificationCode", emailVerificationCode.trim())
 
       const result = await processCheckoutAction(formData)
       if ("error" in result) {
@@ -266,15 +302,55 @@ export function CheckoutForm({
             )}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="email" label="Email">
+            <div className="grid gap-2 sm:col-span-2">
+              <Field id="email" label="Email">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value)
+                      setCodeSent(false)
+                      setEmailVerificationCode("")
+                      setCodeMessage(null)
+                      setCodeMessageOk(false)
+                    }}
+                    className={inputClass}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void requestEmailCode()}
+                    disabled={sendingCode || !email.trim()}
+                    className="store-btn-ghost h-12 shrink-0 px-5 disabled:opacity-60"
+                  >
+                    {sendingCode ? "Sending…" : codeSent ? "Resend code" : "Send code"}
+                  </button>
+                </div>
+              </Field>
+              <p className="text-xs text-stone-500">
+                We email you a 6-digit code so order updates reach the right inbox.
+              </p>
+              {codeMessage && (
+                <p className={`text-xs ${codeMessageOk ? "text-stone-600" : "text-red-700"}`}>{codeMessage}</p>
+              )}
+            </div>
+            <Field id="emailVerificationCode" label="Email verification code">
               <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
+                id="emailVerificationCode"
+                name="emailVerificationCode"
+                inputMode="numeric"
+                autoComplete="one-time-code"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                minLength={6}
+                maxLength={6}
+                pattern="[0-9]{6}"
+                placeholder="6-digit code"
+                value={emailVerificationCode}
+                onChange={(e) => setEmailVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 className={inputClass}
               />
             </Field>

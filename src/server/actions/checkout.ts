@@ -3,6 +3,7 @@
 import { randomBytes } from "crypto"
 import { db } from "@/lib/db"
 
+import { clearCheckoutEmailVerification, verifyCheckoutEmailCode } from "@/lib/checkout-email-code"
 import { validateCustomerEmail } from "@/lib/email-address"
 import { sendEmail } from "@/lib/send-email"
 import { isSubscriptionLapsed } from "@/lib/subscription"
@@ -60,6 +61,13 @@ export async function processCheckoutAction(formData: FormData) {
     return { error: emailCheck.error }
   }
   const email = emailCheck.email
+
+  const emailCode = String(formData.get("emailVerificationCode") || "").trim()
+  const codeCheck = await verifyCheckoutEmailCode(storeId, email, emailCode)
+  if ("error" in codeCheck) {
+    return { error: codeCheck.error }
+  }
+
   const phoneDigits = phone.replace(/\D/g, "")
   if (phoneDigits.length < 9 || phoneDigits.length > 15) {
     return { error: "Enter a valid phone number, e.g. 024 123 4567." }
@@ -374,6 +382,8 @@ export async function processCheckoutAction(formData: FormData) {
       customerName: `${firstName} ${lastName}`.trim(),
     })
   }
+
+  await clearCheckoutEmailVerification(storeId, email)
 
   return { orderId: order.id, orderNumber, trackingToken }
 }

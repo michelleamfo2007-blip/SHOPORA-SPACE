@@ -21,7 +21,8 @@ export default async function CheckoutPage({ params }: { params: Promise<{ domai
       <p className="store-kicker mb-3">Checkout</p>
       <h1 className="mb-10 font-display text-5xl italic md:mb-14 md:text-6xl">Your order</h1>
       <CheckoutForm 
-        storeId={store.id} 
+        storeId={store.id}
+        storeName={store.name}
         currency={store.currency} 
         paymentSetting={paymentSetting} 
         deliveryPolicy={store.deliveryPolicy}

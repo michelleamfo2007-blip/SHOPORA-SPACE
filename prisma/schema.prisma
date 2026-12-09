@@ -189,6 +189,24 @@ model Store {
   reviews      Review[]
   supportTickets SupportTicket[]
   analytics    StoreAnalytics[]
+  checkoutEmailVerifications CheckoutEmailVerification[]
+}
+
+/// Short-lived code sent to the customer at checkout so order emails reach a real inbox.
+model CheckoutEmailVerification {
+  id        String   @id @default(cuid())
+  storeId   String
+  email     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, email])
+  @@index([expiresAt])
 }
 
 model StoreMember {
