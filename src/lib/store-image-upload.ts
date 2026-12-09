@@ -19,9 +19,13 @@ export async function uploadStoreImage(
     }
   }
 
+  // On Vercel, linked Blob stores auth via OIDC (BLOB_STORE_ID) — token optional.
+  // Local dev needs BLOB_READ_WRITE_TOKEN in .env.
   const token = process.env.BLOB_READ_WRITE_TOKEN
-  if (!token) {
-    console.error("Missing BLOB_READ_WRITE_TOKEN for image uploads")
+  const blobLinked = Boolean(process.env.BLOB_STORE_ID)
+  const onVercel = process.env.VERCEL === "1"
+  if (!token && !(onVercel && blobLinked)) {
+    console.error("Blob not configured: set BLOB_READ_WRITE_TOKEN locally or link the store on Vercel")
     return { error: "Image storage is not configured.", status: 500 }
   }
 
@@ -31,7 +35,7 @@ export async function uploadStoreImage(
   try {
     const blob = await put(fileName, file, {
       access: "public",
-      token,
+      ...(token ? { token } : {}),
       addRandomSuffix: false,
       contentType: file.type || "image/jpeg",
     })
