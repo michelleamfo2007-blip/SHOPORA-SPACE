@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { DM_Sans } from "next/font/google"
 import { Search } from "lucide-react"
 import { getStoreByHost } from "@/lib/tenant"
 import { db } from "@/lib/db"
@@ -12,13 +11,6 @@ import { MobileMenu } from "@/components/storefront/MobileMenu"
 import { SocialIcons } from "@/components/storefront/SocialIcons"
 import { StoreAnalyticsTracker } from "@/components/storefront/StoreAnalyticsTracker"
 import { blackFridayIsLive } from "@/lib/black-friday"
-
-// Cormorant display font is loaded once in the root layout (--font-store-display).
-// Loading it again here breaks Turbopack / Vercel builds ("next/font/google queries have exactly one entry").
-const sans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-store-sans",
-})
 
 export async function generateMetadata({ params }: { params: Promise<{ domain: string }> }): Promise<Metadata> {
   const { domain } = await params
@@ -57,7 +49,7 @@ export default async function StorefrontLayout({
 
   const accent = getStoreAccent(store.primaryColor)
   const themeStyle = { "--store-accent": accent } as React.CSSProperties
-  const fontClasses = `${sans.variable} font-store`
+  const fontClasses = "font-store"
   const whatsappHref = store.whatsappNumber ? whatsappLink(store.whatsappNumber) : null
 
   if (isSubscriptionLapsed(store.subscription)) {
