@@ -3,7 +3,8 @@
 import { randomBytes } from "crypto"
 import { db } from "@/lib/db"
 
-import { resend } from "@/lib/resend"
+import { validateCustomerEmail } from "@/lib/email-address"
+import { sendEmail } from "@/lib/send-email"
 import { isSubscriptionLapsed } from "@/lib/subscription"
 import { DEFAULT_VARIANT_NAME } from "@/lib/product-variants"
 import { NewOrderEmail } from "@/emails/NewOrderEmail"
@@ -23,8 +24,6 @@ const variantSelect = {
   product: { select: { name: true, costPrice: true, _count: { select: { options: true } } } },
 } as const
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-
 class OutOfStockError extends Error {
   constructor(public itemName: string) {
     super("OUT_OF_STOCK")
@@ -41,7 +40,7 @@ function parsePin(latRaw: FormDataEntryValue | null, lngRaw: FormDataEntryValue 
 
 export async function processCheckoutAction(formData: FormData) {
   const storeId = formData.get("storeId") as string
-  const email = formData.get("email") as string
+  const emailRaw = formData.get("email") as string
   const phone = formData.get("phone") as string
   const firstName = formData.get("firstName") as string
   const lastName = formData.get("lastName") as string
@@ -53,12 +52,14 @@ export async function processCheckoutAction(formData: FormData) {
   const deliveryMethodRaw = String(formData.get("deliveryMethod") || "VENDOR").toUpperCase()
   const deliveryMethod = deliveryMethodRaw === "SHOPORA" ? "SHOPORA" : "VENDOR"
 
-  if (!storeId || !email || !phone || !firstName || !lastName || !exactLocation || !cartDataStr || !reference) {
+  if (!storeId || !emailRaw || !phone || !firstName || !lastName || !exactLocation || !cartDataStr || !reference) {
     return { error: "Please fill in all the required fields." }
   }
-  if (!EMAIL_RE.test(email.trim()) || email.length > 120) {
-    return { error: "Enter a valid email address so we can send your order updates." }
+  const emailCheck = validateCustomerEmail(emailRaw)
+  if (!emailCheck.ok) {
+    return { error: emailCheck.error }
   }
+  const email = emailCheck.email
   const phoneDigits = phone.replace(/\D/g, "")
   if (phoneDigits.length < 9 || phoneDigits.length > 15) {
     return { error: "Enter a valid phone number, e.g. 024 123 4567." }
@@ -305,7 +306,7 @@ export async function processCheckoutAction(formData: FormData) {
     const storeReplyTo = store.contactEmail || store.members.find((m) => m.user?.email)?.user?.email
 
     emailPromises.push(
-      resend.emails.send({
+      sendEmail({
         from: `${fromName} <orders@shopora.space>`,
         to: email,
         ...(storeReplyTo ? { replyTo: storeReplyTo } : {}),
@@ -331,7 +332,7 @@ export async function processCheckoutAction(formData: FormData) {
     store.members.forEach(member => {
       if (member.user && member.user.email) {
         emailPromises.push(
-          resend.emails.send({
+          sendEmail({
             from: `${fromName} via Shopora <orders@shopora.space>`,
             to: member.user.email,
             replyTo: email,

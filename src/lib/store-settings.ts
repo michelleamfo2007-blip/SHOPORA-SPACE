@@ -1,4 +1,5 @@
 import { db } from "@/lib/db"
+import { validateOptionalCustomerEmail } from "@/lib/email-address"
 import { DEFAULT_BRAND_COLOR } from "@/lib/store-brand"
 import { slugFromNameIfUncustomised } from "@/lib/store-onboarding"
 
@@ -36,6 +37,12 @@ const CURRENCIES = ["GHS", "USD", "EUR", "GBP"]
  * never blanks the others. Callers must check store access + OWNER/ADMIN role first.
  */
 export async function updateStoreSettings(storeId: string, input: StoreSettingsInput) {
+  if ("contactEmail" in input && input.contactEmail != null && String(input.contactEmail).trim() !== "") {
+    const checked = validateOptionalCustomerEmail(String(input.contactEmail))
+    if (!checked.ok) throw new Error(checked.error)
+    input.contactEmail = checked.email
+  }
+
   const data: Record<string, string | boolean | null> = {}
   if ("whatsappOrderAlerts" in input && input.whatsappOrderAlerts != null) {
     data.whatsappOrderAlerts = input.whatsappOrderAlerts === true || input.whatsappOrderAlerts === "true"

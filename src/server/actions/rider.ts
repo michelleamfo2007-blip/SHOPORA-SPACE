@@ -3,7 +3,7 @@
 import { hash, compare } from "bcryptjs"
 import { db } from "@/lib/db"
 import { clearRiderSession, requireRider, setRiderSession } from "@/lib/rider-session"
-import { resend } from "@/lib/resend"
+import { sendEmail } from "@/lib/send-email"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { normalizeRiderPhone, riderPhoneLookupVariants } from "@/lib/rider-phone"
@@ -113,13 +113,13 @@ export async function riderSignupAction(formData: FormData) {
   try {
     const { RiderApplicationReceivedEmail } = await import("@/emails/RiderApplicationEmail")
     await Promise.all([
-      resend.emails.send({
+      sendEmail({
         from: "Shopora Delivery <orders@shopora.space>",
         to: email,
         subject: "We received your Shopora rider application",
         react: RiderApplicationReceivedEmail({ riderName: firstName }),
       }),
-      resend.emails.send({
+      sendEmail({
         from: "Shopora Delivery <orders@shopora.space>",
         to: "shoporaspace@gmail.com",
         subject: `New rider signup · ${name}`,
@@ -256,7 +256,7 @@ export async function resetRiderPasswordAction(formData: FormData) {
 
   if (rider.email) {
     try {
-      await resend.emails.send({
+      await sendEmail({
         from: "Shopora Delivery <orders@shopora.space>",
         to: rider.email,
         subject: "Your Shopora rider password was reset",
@@ -358,7 +358,7 @@ export async function setRiderStatusAction(riderId: string, status: "ACTIVE" | "
   if (status === "ACTIVE" && before.status !== "ACTIVE" && before.email) {
     try {
       const { RiderApprovedEmail } = await import("@/emails/RiderApplicationEmail")
-      await resend.emails.send({
+      await sendEmail({
         from: "Shopora Delivery <orders@shopora.space>",
         to: before.email,
         subject: "You’re approved as a Shopora rider",

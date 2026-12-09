@@ -2,18 +2,25 @@
 
 import { db } from "@/lib/db"
 import { hash } from "bcryptjs"
+import { validateCustomerEmail } from "@/lib/email-address"
 import { claimStoreInvites } from "@/lib/team"
 
 
 export async function signUpAction(formData: FormData) {
   try {
     const name = formData.get("name") as string
-    const email = formData.get("email") as string
+    const emailRaw = formData.get("email") as string
     const password = formData.get("password") as string
 
-    if (!email || !password || !name) {
+    if (!emailRaw || !password || !name) {
       return { error: "Missing required fields" }
     }
+
+    const emailCheck = validateCustomerEmail(emailRaw)
+    if (!emailCheck.ok) {
+      return { error: emailCheck.error }
+    }
+    const email = emailCheck.email
 
     // Check if user already exists
     const existingUser = await db.user.findUnique({

@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { resend } from "@/lib/resend"
+import { sendEmail } from "@/lib/send-email"
 import { DEFAULT_BRAND_COLOR } from "@/lib/store-brand"
 import { TRIAL_PACKAGES, isTrialPackage, type PlanInterval } from "@/lib/plans"
 import { featuresForPlan, normalizePlan } from "@/lib/plan-features"
@@ -84,7 +84,7 @@ export async function sendTrialStartedEmails(
   { needsSetup }: { needsSetup: boolean }
 ) {
   try {
-    await resend.emails.send({
+    await sendEmail({
       from: "Michelle from Shopora <billing@shopora.space>",
       to: user.email,
       subject: "Your Shopora 1-month free trial has started",
@@ -102,7 +102,7 @@ export async function sendTrialStartedEmails(
       `,
     })
 
-    await resend.emails.send({
+    await sendEmail({
       from: "Shopora System <billing@shopora.space>",
       to: "shoporaspace@gmail.com",
       subject: "New Store Created / Trial Started",

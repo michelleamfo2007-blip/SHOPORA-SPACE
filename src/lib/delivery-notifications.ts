@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { resend } from "@/lib/resend"
+import { sendEmail } from "@/lib/send-email"
 import { DeliveryStatusEmail, type DeliveryStatusKind } from "@/emails/DeliveryStatusEmail"
 import { RiderJobUpdateEmail, type RiderJobUpdateKind } from "@/emails/RiderJobUpdateEmail"
 
@@ -42,7 +42,7 @@ async function loadJob(jobId: string) {
 async function sendCustomer(kind: DeliveryStatusKind, job: NonNullable<Awaited<ReturnType<typeof loadJob>>>, note?: string) {
   const email = job.order.customer.email
   if (!email) return
-  await resend.emails.send({
+  await sendEmail({
     from: `${job.order.store.name.replace(/[<>"\\,;:@]/g, "").trim() || "Shopora"} <orders@shopora.space>`,
     to: email,
     subject:
@@ -70,7 +70,7 @@ async function sendVendors(kind: DeliveryStatusKind, job: NonNullable<Awaited<Re
   if (emails.length === 0) return
   await Promise.all(
     emails.map((to) =>
-      resend.emails.send({
+      sendEmail({
         from: "Shopora Delivery <orders@shopora.space>",
         to,
         subject: `Delivery · ${job.order.orderNumber}`,
@@ -90,7 +90,7 @@ async function sendVendors(kind: DeliveryStatusKind, job: NonNullable<Awaited<Re
 
 async function sendRider(kind: RiderJobUpdateKind, job: NonNullable<Awaited<ReturnType<typeof loadJob>>>, note?: string) {
   if (!job.rider?.email) return
-  await resend.emails.send({
+  await sendEmail({
     from: "Shopora Delivery <orders@shopora.space>",
     to: job.rider.email,
     subject: `Delivery update · ${job.order.orderNumber}`,

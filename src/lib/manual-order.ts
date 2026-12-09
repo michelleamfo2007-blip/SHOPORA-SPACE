@@ -1,4 +1,5 @@
 import { db } from "@/lib/db"
+import { validateOptionalCustomerEmail } from "@/lib/email-address"
 import { DEFAULT_VARIANT_NAME } from "@/lib/product-variants"
 
 /** Channels a seller can record an order from (website orders come through checkout). */
@@ -40,8 +41,6 @@ class OutOfStockError extends Error {
   }
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-
 /** Products and variants a seller can pick when recording an order. */
 export async function listSellableVariants(storeId: string) {
   const products = await db.product.findMany({
@@ -77,8 +76,9 @@ export async function createManualOrder(storeId: string, input: ManualOrderInput
   if (phone && (phone.replace(/\D/g, "").length < 9 || phone.replace(/\D/g, "").length > 15)) {
     return { error: "Enter a valid phone number, e.g. 024 123 4567." }
   }
-  const email = input.customer.email?.trim().toLowerCase() || null
-  if (email && !EMAIL_RE.test(email)) return { error: "Enter a valid email address or leave it empty." }
+  const emailCheck = validateOptionalCustomerEmail(input.customer.email)
+  if (!emailCheck.ok) return { error: emailCheck.error }
+  const email = emailCheck.email
 
   const source = till
     ? "POS"

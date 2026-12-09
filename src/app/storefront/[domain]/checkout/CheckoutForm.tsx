@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useEffect, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { useCart } from "@/lib/cart"
+import { validateCustomerEmail } from "@/lib/email-address"
 import { processCheckoutAction } from "@/server/actions/checkout"
 import { quoteShoporaDeliveryAction } from "@/server/actions/shopora-delivery"
 import { PlaceAutocomplete } from "@/components/storefront/PlaceAutocomplete"
@@ -216,6 +217,13 @@ export function CheckoutForm({
         formData.set("dropoffLat", String(pin.lat))
         formData.set("dropoffLng", String(pin.lng))
       }
+
+      const emailCheck = validateCustomerEmail(email)
+      if (!emailCheck.ok) {
+        setError(emailCheck.error)
+        return
+      }
+      formData.set("email", emailCheck.email)
 
       const result = await processCheckoutAction(formData)
       if ("error" in result) {

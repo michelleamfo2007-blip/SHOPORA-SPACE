@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache"
 import { db } from "@/lib/db"
 import { DELIVERY_CONFIG, type DeliveryFailReasonValue } from "@/lib/delivery-config"
 import { generateSixDigitOtp, hashDeliveryOtp, isValidOtpFormat, otpExpiresAt, verifyDeliveryOtp } from "@/lib/delivery-otp"
-import { resend } from "@/lib/resend"
+import { sendEmail } from "@/lib/send-email"
 import { DeliveryOtpEmail } from "@/emails/DeliveryOtpEmail"
 import { DeliveryFailedEmail } from "@/emails/DeliveryFailedEmail"
 
@@ -198,7 +198,7 @@ export async function markJobPickedUp(rider: Rider, jobId: string) {
   const customerEmail = job.order.customer.email
   if (customerEmail) {
     try {
-      await resend.emails.send({
+      await sendEmail({
         from: `${job.order.store.name.replace(/[<>"\\,;:@]/g, "").trim() || "Shopora"} <orders@shopora.space>`,
         to: customerEmail,
         subject: `Your delivery code for ${job.order.orderNumber}`,
@@ -380,7 +380,7 @@ export async function reportFailedDelivery(
   await notifyDeliveryFailed(jobId, note)
 
   try {
-    await resend.emails.send({
+    await sendEmail({
       from: "Shopora Delivery <orders@shopora.space>",
       to: "shoporaspace@gmail.com",
       subject: `Delivery failed · ${job.order.orderNumber}`,

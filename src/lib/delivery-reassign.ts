@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client"
 import { db } from "@/lib/db"
 import { notifyRidersOfOpenJob } from "@/lib/notify-riders"
-import { resend } from "@/lib/resend"
+import { sendEmail } from "@/lib/send-email"
 import { RiderJobUpdateEmail } from "@/emails/RiderJobUpdateEmail"
 
 async function audit(
@@ -85,7 +85,7 @@ export async function reopenDeliveryJobInternal(opts: {
 
   if (opts.notifyPreviousRider !== false && previousRider?.email) {
     try {
-      await resend.emails.send({
+      await sendEmail({
         from: "Shopora Delivery <orders@shopora.space>",
         to: previousRider.email,
         subject: `Delivery reassigned · ${job.order.orderNumber}`,

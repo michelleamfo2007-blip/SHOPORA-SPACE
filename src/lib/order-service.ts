@@ -1,7 +1,7 @@
 import { db } from "@/lib/db"
 import { revalidatePath } from "next/cache"
-import { Resend } from "resend"
 import { OrderStatusEmail, type OrderStatusKind } from "@/emails/OrderStatusEmail"
+import { sendEmail } from "@/lib/send-email"
 import { DEFAULT_VARIANT_NAME } from "@/lib/product-variants"
 import { notifyRidersOfOpenJob } from "@/lib/notify-riders"
 import { releaseOrderStock, reserveOrderStock } from "@/lib/order-stock"
@@ -11,7 +11,6 @@ import { releaseOrderStock, reserveOrderStock } from "@/lib/order-stock"
  * Callers must check store access first.
  */
 
-const resend = new Resend(process.env.RESEND_API_KEY)
 
 export const ORDER_STATUSES = [
   "PENDING",
@@ -57,7 +56,7 @@ async function sendOrderStatusEmail(orderId: string, storeId: string, kind: Orde
       REFUNDED: `Your order ${order.orderNumber} has been refunded`,
     }
 
-    await resend.emails.send({
+    await sendEmail({
       from: `${fromName} <orders@shopora.space>`,
       to: order.customer.email,
       ...(storeReplyTo ? { replyTo: storeReplyTo } : {}),

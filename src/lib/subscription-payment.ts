@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache"
 import { db } from "@/lib/db"
-import { resend } from "@/lib/resend"
+import { sendEmail } from "@/lib/send-email"
 
 export function amountDue(subscription: { isEarlyBird: boolean; earlyBirdMonthsUsed: number; plan: { price: number } }) {
   const isEarlyBirdActive = subscription.isEarlyBird && subscription.earlyBirdMonthsUsed < 2
@@ -39,7 +39,7 @@ export async function submitSubscriptionPayment(
 
     if (input.userEmail) {
       emailPromises.push(
-        resend.emails.send({
+        sendEmail({
           from: "Shopora Billing <billing@shopora.space>",
           to: input.userEmail,
           subject: `Subscription Payment Submitted - ${store.name}`,
@@ -55,7 +55,7 @@ export async function submitSubscriptionPayment(
     }
 
     emailPromises.push(
-      resend.emails.send({
+      sendEmail({
         from: "Shopora System <billing@shopora.space>",
         to: "shoporaspace@gmail.com",
         subject: `New Subscription Payment Pending`,

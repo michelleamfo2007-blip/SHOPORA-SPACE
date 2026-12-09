@@ -4,10 +4,8 @@ import { db } from "@/lib/db"
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/auth"
 import { revalidatePath } from "next/cache"
-import { Resend } from "resend"
 import { formatBillingDate } from "@/lib/subscription"
-
-const resend = new Resend(process.env.RESEND_API_KEY)
+import { sendEmail } from "@/lib/send-email"
 
 export async function approvePaymentAction(paymentId: string) {
   const session = await getServerSession(authOptions)
@@ -65,7 +63,7 @@ export async function approvePaymentAction(paymentId: string) {
   const owner = payment.subscription.store.members[0]?.user
   if (owner?.email) {
     try {
-      await resend.emails.send({
+      await sendEmail({
         from: "Shopora Billing <billing@shopora.space>",
         to: owner.email,
         subject: `Your ${payment.subscription.store.name} subscription is active`,
@@ -117,7 +115,7 @@ export async function rejectPaymentAction(paymentId: string) {
   if (owner?.email) {
     const billingUrl = `https://shopora.space/${store.id}/billing`
     try {
-      await resend.emails.send({
+      await sendEmail({
         from: "Shopora Billing <billing@shopora.space>",
         to: owner.email,
         subject: `We couldn't confirm your ${store.name} payment`,

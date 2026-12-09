@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server"
 import { db } from "@/lib/db"
-import { resend } from "@/lib/resend"
+import { sendEmail } from "@/lib/send-email"
 import { formatBillingDate } from "@/lib/subscription"
 
 const DAY = 24 * 60 * 60 * 1000
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
     const billingUrl = `https://shopora.space/${subscription.storeId}/billing`
 
     try {
-      await resend.emails.send({
+      await sendEmail({
         from: "Shopora Billing <billing@shopora.space>",
         to: owner.email,
         subject: ended

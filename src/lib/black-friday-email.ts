@@ -1,4 +1,4 @@
-import { resend } from "@/lib/resend"
+import { sendEmail } from "@/lib/send-email"
 
 function escapeHtml(value: string) {
   return value
@@ -17,7 +17,7 @@ export async function sendBlackFridayGrantEmail(opts: {
   const first = opts.ownerName?.split(" ")[0] || opts.to.split("@")[0]
   const dashboardUrl = `https://www.shopora.space/${opts.storeId}/black-friday`
 
-  const { error } = await resend.emails.send({
+  const { error } = await sendEmail({
     from: "Michelle from Shopora <customersupport@shopora.space>",
     to: opts.to,
     subject: `Black Friday is open for ${opts.storeName}`,

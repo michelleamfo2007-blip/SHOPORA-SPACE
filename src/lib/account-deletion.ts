@@ -1,8 +1,8 @@
 import { db } from "@/lib/db"
-import { resend } from "@/lib/resend"
+import { validateCustomerEmail } from "@/lib/email-address"
+import { sendEmail } from "@/lib/send-email"
 
 const ADMIN_EMAIL = "shoporaspace@gmail.com"
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
@@ -23,8 +23,9 @@ type DeletionRequest = {
  * team completes it within 30 days, so a store's orders are never wiped by accident.
  */
 export async function requestAccountDeletion(input: DeletionRequest) {
-  const email = input.email.trim().toLowerCase()
-  if (!EMAIL_RE.test(email)) return { error: "Enter the email address on your account." }
+  const emailCheck = validateCustomerEmail(input.email)
+  if (!emailCheck.ok) return { error: emailCheck.error }
+  const email = emailCheck.email
   const reason = input.reason?.trim().slice(0, 500) || null
 
   let stores: string[] = []
@@ -47,7 +48,7 @@ export async function requestAccountDeletion(input: DeletionRequest) {
   ]
 
   try {
-    await resend.emails.send({
+    await sendEmail({
       from: "Shopora System <hello@shopora.space>",
       to: ADMIN_EMAIL,
       replyTo: email,
@@ -59,7 +60,7 @@ export async function requestAccountDeletion(input: DeletionRequest) {
           .join("")}</table>
       `,
     })
-    await resend.emails.send({
+    await sendEmail({
       from: "Shopora <hello@shopora.space>",
       to: email,
       subject: "We received your account deletion request",

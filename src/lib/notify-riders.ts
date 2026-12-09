@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { resend } from "@/lib/resend"
+import { sendEmail } from "@/lib/send-email"
 import { RiderNewJobEmail } from "@/emails/RiderNewJobEmail"
 import { pushToOnlineRiders } from "@/lib/push"
 
@@ -46,7 +46,7 @@ export async function notifyRidersOfOpenJob(orderId: string) {
   const dashboardUrl = "https://www.shopora.space/rider"
   await Promise.all(
     withEmail.map((rider) =>
-      resend.emails.send({
+      sendEmail({
         from: "Shopora Delivery <orders@shopora.space>",
         to: rider.email!,
         subject: `New Accra job ${job.order.orderNumber} · GHS ${job.feeAmount.toFixed(2)}`,

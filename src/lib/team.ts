@@ -1,8 +1,7 @@
 import { db } from "@/lib/db"
-import { resend } from "@/lib/resend"
+import { validateCustomerEmail } from "@/lib/email-address"
+import { sendEmail } from "@/lib/send-email"
 import type { StoreRole } from "@/lib/store-roles"
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
@@ -33,8 +32,9 @@ export async function inviteTeamMember(
   inviter: { id: string; role: StoreRole; name?: string | null },
   input: { email: string; role: string }
 ) {
-  const email = input.email.trim().toLowerCase()
-  if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address." }
+  const emailCheck = validateCustomerEmail(input.email)
+  if (!emailCheck.ok) return { error: emailCheck.error }
+  const email = emailCheck.email
   const role: StoreRole = input.role === "ADMIN" ? "ADMIN" : "STAFF"
   if (role === "ADMIN" && inviter.role !== "OWNER") return { error: "Only the owner can add admins." }
 
@@ -65,7 +65,7 @@ export async function inviteTeamMember(
 
   try {
     const storeName = escapeHtml(store.name)
-    await resend.emails.send({
+    await sendEmail({
       from: "Shopora <hello@shopora.space>",
       to: email,
       subject: `You've been added to ${store.name} on Shopora`,
