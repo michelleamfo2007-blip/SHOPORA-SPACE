@@ -4,7 +4,11 @@ import { PrismaPg } from "@prisma/adapter-pg"
 
 const connectionString = process.env.DATABASE_URL
 
-const pool = new Pool({ connectionString })
+const pool = new Pool({
+  connectionString,
+  // Neon on Vercel needs explicit TLS; strip channel_binding if connections fail at runtime.
+  ssl: connectionString?.includes("neon.tech") ? { rejectUnauthorized: false } : undefined,
+})
 const adapter = new PrismaPg(pool)
 
 const prismaClientSingleton = () => {
