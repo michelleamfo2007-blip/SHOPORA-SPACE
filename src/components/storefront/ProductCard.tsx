@@ -71,7 +71,7 @@ export function ProductCard({ product, currency, basePath, storeName, blackFrida
   const productHref = `${basePath}/product/${product.id}`
 
   return (
-    <Link href={productHref} className="group block">
+    <Link href={productHref} className="group flex h-full flex-col">
       <div className="relative aspect-[3/4] overflow-hidden bg-[#efe8dc] ring-1 ring-[var(--store-line)]">
         {imageUrl ? (
           <>
@@ -136,26 +136,30 @@ export function ProductCard({ product, currency, basePath, storeName, blackFrida
         </div>
       )}
 
-      <div className="pt-4">
-        <h3 className="line-clamp-2 font-display text-lg italic leading-snug text-[var(--store-ink)] md:text-xl">{product.name}</h3>
+      <div className="flex flex-1 flex-col pt-4">
+        <h3 className="line-clamp-2 min-h-[2.75em] font-display text-lg italic leading-snug text-[var(--store-ink)] md:min-h-[2.85em] md:text-xl">
+          {product.name}
+        </h3>
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px] tracking-wide">
           <span className={onSale ? "text-[var(--store-gold)]" : "text-[var(--store-muted)]"}>{money(currency, price)}</span>
           {onSale && <span className="text-xs text-stone-400 line-through">{money(currency, compareAtPrice!)}</span>}
         </div>
         {!soldOut && (
-          hasChoices ? (
-            <span className="mt-3 flex h-10 items-center justify-center bg-[var(--store-ink)] text-[10px] font-medium uppercase tracking-[0.16em] text-[#f7f3ec]">
-              Choose options
-            </span>
-          ) : (
-            <button
-              onClick={handleAddToCart}
-              className="mt-3 flex h-10 w-full items-center justify-center bg-[var(--store-ink)] text-[10px] font-medium uppercase tracking-[0.16em] text-[#f7f3ec]"
-              aria-label="Add to bag"
-            >
-              Add to bag
-            </button>
-          )
+          <div className="mt-auto pt-3">
+            {hasChoices ? (
+              <span className="flex h-10 items-center justify-center bg-[var(--store-ink)] text-[10px] font-medium uppercase tracking-[0.16em] text-[#f7f3ec]">
+                Choose options
+              </span>
+            ) : (
+              <button
+                onClick={handleAddToCart}
+                className="flex h-10 w-full items-center justify-center bg-[var(--store-ink)] text-[10px] font-medium uppercase tracking-[0.16em] text-[#f7f3ec]"
+                aria-label="Add to bag"
+              >
+                Add to bag
+              </button>
+            )}
+          </div>
         )}
       </div>
     </Link>
