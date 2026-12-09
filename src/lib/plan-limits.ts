@@ -1,9 +1,15 @@
 import { db } from "@/lib/db"
+import { normalizePlan, type PlanName } from "@/lib/plan-features"
 
-const PRODUCT_LIMITS: Record<string, number | null> = {
+/** `null` = unlimited (Business). */
+const PRODUCT_LIMITS: Record<PlanName, number | null> = {
   Starter: 25,
   Professional: 50,
   Business: null,
+}
+
+export function productLimitForPlan(planName: string | null | undefined): number | null {
+  return PRODUCT_LIMITS[normalizePlan(planName)]
 }
 
 export async function getProductLimitMessage(storeId: string) {
@@ -12,9 +18,9 @@ export async function getProductLimitMessage(storeId: string) {
     include: { plan: true },
   })
 
-  const planName = subscription?.plan.name ?? "Starter"
+  const planName = normalizePlan(subscription?.plan.name)
   const limit = PRODUCT_LIMITS[planName]
-  if (limit == null) return null
+  if (limit === null) return null
 
   const count = await db.product.count({ where: { storeId } })
   if (count < limit) return null
