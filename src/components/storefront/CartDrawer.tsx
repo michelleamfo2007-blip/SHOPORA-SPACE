@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useCart } from "@/lib/cart";
 import { ShoppingBag, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -51,26 +52,25 @@ export function CartDrawer({ currency, basePath }: CartDrawerProps) {
     </button>
   );
 
-  if (!isMounted) return bagButton;
+  const drawerLayer =
+    isMounted &&
+    createPortal(
+      <>
+        <div
+          className={`fixed inset-0 z-[100] bg-stone-950/30 backdrop-blur-[2px] transition-opacity duration-300 ${
+            isOpen ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+          onClick={cart.closeDrawer}
+          aria-hidden={!isOpen}
+        />
 
-  return (
-    <>
-      {bagButton}
-
-      <div
-        className={`fixed inset-0 z-50 bg-stone-950/30 backdrop-blur-[2px] transition-opacity duration-300 ${
-          isOpen ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-        onClick={cart.closeDrawer}
-      />
-
-      <aside
-        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-[var(--store-paper)] transition-[transform,visibility] duration-300 ease-out ${
-          isOpen ? "visible translate-x-0 shadow-2xl" : "invisible translate-x-full"
-        }`}
-        aria-hidden={!isOpen}
-        inert={!isOpen}
-      >
+        <aside
+          className={`fixed inset-y-0 right-0 z-[100] flex w-full max-w-md flex-col bg-[var(--store-paper)] transition-[transform,visibility] duration-300 ease-out ${
+            isOpen ? "visible translate-x-0 shadow-2xl" : "invisible translate-x-full"
+          }`}
+          aria-hidden={!isOpen}
+          inert={!isOpen}
+        >
         <div className="flex items-center justify-between border-b border-[var(--store-line)] px-6 py-4">
           <div>
             <p className="store-kicker">The bag</p>
@@ -163,7 +163,7 @@ export function CartDrawer({ currency, basePath }: CartDrawerProps) {
         </div>
 
         {cart.items.length > 0 && (
-          <div className="border-t border-[var(--store-line)] px-6 py-6">
+          <div className="border-t border-[var(--store-line)] px-6 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <div className="flex justify-between text-sm">
               <p className="store-kicker">Subtotal</p>
               <p className="font-medium text-[var(--store-ink)]">{money(currency, totalPrice)}</p>
@@ -187,6 +187,14 @@ export function CartDrawer({ currency, basePath }: CartDrawerProps) {
           </div>
         )}
       </aside>
+      </>,
+      document.body
+    );
+
+  return (
+    <>
+      {bagButton}
+      {drawerLayer}
     </>
   );
 }

@@ -547,7 +547,12 @@ export function ProductClient({ product, store, basePath, related, domain, revie
         </section>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-40 bg-[#f7f3ec] px-5 py-4 md:px-8">
+      <div
+        className={`fixed inset-x-0 bottom-0 z-40 bg-[#f7f3ec] px-5 py-4 transition-[transform,opacity] duration-300 md:px-8 ${
+          cart.isDrawerOpen ? "pointer-events-none translate-y-full opacity-0" : ""
+        }`}
+        aria-hidden={cart.isDrawerOpen}
+      >
         <div className="mx-auto flex max-w-7xl items-center gap-3">
           <button
             onClick={() => toggleFavorite(product.id)}
