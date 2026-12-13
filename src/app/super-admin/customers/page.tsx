@@ -1,17 +1,23 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Users } from "lucide-react";
 
+const ACTIVE_ORDER_STATUSES = ["PENDING", "PENDING_VERIFICATION", "PROCESSING", "SHIPPED", "DELIVERED"] as const;
+
 export default async function CustomersPage() {
-  // We fetch customers across all stores
   const customers = await db.customer.findMany({
     orderBy: { createdAt: "desc" },
     include: {
-      store: true,
-      _count: { select: { orders: true } }
+      store: { select: { name: true, currency: true } },
+      orders: {
+        where: { status: { in: [...ACTIVE_ORDER_STATUSES] } },
+        select: { totalAmount: true },
+      },
+      _count: { select: { orders: true } },
     },
-    take: 100 // Limit for now to prevent massive load
+    take: 100,
   });
 
   return (
@@ -51,20 +57,24 @@ export default async function CustomersPage() {
                     </td>
                   </tr>
                 ) : (
-                  customers.map((customer) => (
+                  customers.map((customer) => {
+                    const spent = customer.orders.reduce((sum, o) => sum + o.totalAmount, 0);
+                    const currency = customer.store.currency === "GHS" ? "₵" : customer.store.currency;
+                    return (
                     <tr key={customer.id} className="hover:bg-slate-50/50 transition-colors group">
                       <td className="px-6 py-4 font-bold text-slate-900">{customer.name}</td>
                       <td className="px-6 py-4 font-medium text-slate-600">{customer.email || "-"}</td>
                       <td className="px-6 py-4 font-medium text-slate-600">{customer.store.name}</td>
                       <td className="px-6 py-4 font-medium text-slate-600">{customer._count.orders}</td>
-                      <td className="px-6 py-4 font-medium text-slate-900">₵{customer.totalSpent.toFixed(2)}</td>
+                      <td className="px-6 py-4 font-medium text-slate-900">{currency}{spent.toFixed(2)}</td>
                       <td className="px-6 py-4 text-right">
-                        <Button variant="outline" size="sm" className="font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50">
-                          View Details
+                        <Button variant="outline" size="sm" className="font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50" asChild>
+                          <Link href={`/super-admin/customers/${customer.id}`}>View details</Link>
                         </Button>
                       </td>
                     </tr>
-                  ))
+                  );
+                  })
                 )}
               </tbody>
             </table>
