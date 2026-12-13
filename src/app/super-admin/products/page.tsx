@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Package } from "lucide-react";
+import { AdminTakeDownButton } from "./AdminTakeDownButton";
 
 export default async function ProductsPage() {
   const products = await db.product.findMany({
@@ -70,9 +70,7 @@ export default async function ProductsPage() {
                           )}
                         </td>
                         <td className="px-6 py-4 text-right">
-                          <Button variant="outline" size="sm" className="font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200">
-                            Take Down
-                          </Button>
+                          <AdminTakeDownButton productId={product.id} archived={product.status === "ARCHIVED"} />
                         </td>
                       </tr>
                     );

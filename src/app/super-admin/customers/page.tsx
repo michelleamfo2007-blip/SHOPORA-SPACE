@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Users } from "lucide-react";
 
 const ACTIVE_ORDER_STATUSES = ["PENDING", "PENDING_VERIFICATION", "PROCESSING", "SHIPPED", "DELIVERED"] as const;
@@ -68,9 +67,12 @@ export default async function CustomersPage() {
                       <td className="px-6 py-4 font-medium text-slate-600">{customer._count.orders}</td>
                       <td className="px-6 py-4 font-medium text-slate-900">{currency}{spent.toFixed(2)}</td>
                       <td className="px-6 py-4 text-right">
-                        <Button variant="outline" size="sm" className="font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50" asChild>
-                          <Link href={`/super-admin/customers/${customer.id}`}>View details</Link>
-                        </Button>
+                        <Link
+                          href={`/super-admin/customers/${customer.id}`}
+                          className="inline-flex h-8 items-center rounded-md border border-stone-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          View details
+                        </Link>
                       </td>
                     </tr>
                   );

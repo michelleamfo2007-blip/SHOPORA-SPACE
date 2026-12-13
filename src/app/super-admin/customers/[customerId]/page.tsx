@@ -2,7 +2,6 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { db } from "@/lib/db"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { ArrowLeft, Users } from "lucide-react"
 
 const ACTIVE_ORDER_STATUSES = ["PENDING", "PENDING_VERIFICATION", "PROCESSING", "SHIPPED", "DELIVERED"] as const
@@ -45,21 +44,22 @@ export default async function SuperAdminCustomerDetailPage({
     <div className="space-y-8 pb-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <Button variant="ghost" size="sm" className="mb-2 -ml-2 text-slate-600" asChild>
-            <Link href="/super-admin/customers">
-              <ArrowLeft className="mr-1 h-4 w-4" />
-              All customers
-            </Link>
-          </Button>
+          <Link href="/super-admin/customers" className="mb-2 -ml-2 inline-flex items-center text-sm text-slate-600 hover:text-slate-900">
+            <ArrowLeft className="mr-1 h-4 w-4" />
+            All customers
+          </Link>
           <h2 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight text-slate-900">
             <Users className="h-8 w-8 text-indigo-500" />
             {customer.name}
           </h2>
           <p className="mt-1 text-slate-500">Customer at {customer.store.name}</p>
         </div>
-        <Button variant="outline" asChild>
-          <Link href={`/${customer.store.id}/orders`}>Open store dashboard</Link>
-        </Button>
+        <Link
+          href={`/${customer.store.id}/orders`}
+          className="inline-flex h-9 items-center rounded-md border border-stone-200 bg-white px-4 text-sm font-medium hover:bg-stone-50"
+        >
+          Open store dashboard
+        </Link>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -132,9 +132,12 @@ export default async function SuperAdminCustomerDetailPage({
                       <td className="px-6 py-4 text-slate-600">{order.createdAt.toLocaleDateString("en-GB")}</td>
                       <td className="px-6 py-4 text-right font-medium text-slate-900">{money(currency, order.totalAmount)}</td>
                       <td className="px-6 py-4 text-right">
-                        <Button variant="outline" size="sm" asChild>
-                          <Link href={`/${customer.store.id}/orders/${order.id}`}>View order</Link>
-                        </Button>
+                        <Link
+                          href={`/${customer.store.id}/orders/${order.id}`}
+                          className="inline-flex h-8 items-center rounded-md border border-stone-200 bg-white px-3 text-xs font-medium hover:bg-stone-50"
+                        >
+                          View order
+                        </Link>
                       </td>
                     </tr>
                   ))}

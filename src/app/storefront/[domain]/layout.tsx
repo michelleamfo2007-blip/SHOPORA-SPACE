@@ -52,6 +52,28 @@ export default async function StorefrontLayout({
   const fontClasses = "font-store"
   const whatsappHref = store.whatsappNumber ? whatsappLink(store.whatsappNumber) : null
 
+  if (store.status === "SUSPENDED") {
+    return (
+      <div className={`store-atelier ${fontClasses} flex min-h-screen flex-col items-center justify-center px-6 text-center`}>
+        {store.logoUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={store.logoUrl} alt={`${store.name} Logo`} className="mb-8 h-16 w-auto object-contain" />
+        )}
+        <p className="store-kicker">Unavailable</p>
+        <h1 className="mt-4 font-display text-5xl">{store.name}</h1>
+        <div className="store-rule mx-auto mt-6 w-24" />
+        <p className="mt-6 max-w-sm text-[var(--store-muted)]">
+          This store is not open to the public right now. Contact the seller if you have questions about an order.
+        </p>
+        {whatsappHref && (
+          <a href={whatsappHref} target="_blank" rel="noreferrer" className="store-btn-ghost mt-8">
+            Message on WhatsApp
+          </a>
+        )}
+      </div>
+    )
+  }
+
   if (isSubscriptionLapsed(store.subscription)) {
     return (
       <div className={`store-atelier ${fontClasses} flex min-h-screen flex-col items-center justify-center px-6 text-center`}>
