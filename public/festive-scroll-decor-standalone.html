@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Festive scroll section (standalone snippet)</title>
+    <!--
+      PLACEMENT:
+      1. Copy the <style> block into your site CSS (or link this file's rules).
+      2. Wrap ONLY the section you want decorated:
+         <section id="festive-hero" class="festive-scroll-section"> ... your content ... </section>
+      3. Paste the decor <div class="festive-scroll-decor">...</div> as the FIRST child inside that section.
+      4. Wrap your real content in <div class="festive-scroll-content">...</div>
+      5. Include the <script> at the end of the page (or bundle the logic).
+    -->
+    <style>
+      /* === CSS: festive-scroll-decor.css (same as Shopora src/components/marketing/festive-scroll-decor.css) === */
+      .festive-scroll-section {
+        --festive-p: 0;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: 100vh;
+        background: #f4f0e8;
+      }
+      .festive-scroll-decor {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        contain: strict;
+      }
+      .festive-scroll-content {
+        position: relative;
+        z-index: 1;
+        padding: 14rem 1.5rem 4rem;
+        text-align: center;
+      }
+      .festive-wire-svg {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 4.5rem;
+        width: 100%;
+      }
+      .festive-wire-path {
+        fill: none;
+        stroke: #2c2c2c;
+        stroke-width: 1.5;
+        opacity: 0.35;
+      }
+      .festive-bulb {
+        --lit: 0;
+        position: absolute;
+        width: 10px;
+        height: 14px;
+        border-radius: 50% 50% 45% 45%;
+        transform: translate(-50%, -50%) scale(calc(0.88 + 0.12 * var(--lit)));
+        opacity: calc(0.12 + 0.88 * var(--lit));
+        background: var(--bulb-color, #d4a017);
+        box-shadow: 0 0 calc(12px * var(--lit)) rgba(232, 184, 74, 0.55);
+      }
+      .festive-bulb--gold {
+        --bulb-color: #e8b84a;
+      }
+      .festive-bulb--red {
+        --bulb-color: #c73e3a;
+      }
+      .festive-bulb--green {
+        --bulb-color: #3d8b5f;
+      }
+      .festive-tree-slot {
+        position: absolute;
+        left: 50%;
+        top: 5.5rem;
+        transform: translateX(-50%);
+        width: 11rem;
+        height: 13.5rem;
+      }
+      .festive-tree-svg {
+        width: 100%;
+        height: 100%;
+      }
+      .festive-tree-light,
+      .festive-tree-star {
+        --lit: 0;
+        opacity: calc(0.2 + 0.8 * var(--lit));
+      }
+      .festive-snow {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .festive-snowflake {
+        position: absolute;
+        top: -8px;
+        width: var(--sz, 4px);
+        height: var(--sz, 4px);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.75);
+        animation: festive-snow-fall var(--dur, 14s) linear infinite;
+        will-change: transform;
+      }
+      @keyframes festive-snow-fall {
+        from {
+          transform: translate3d(0, -10px, 0);
+        }
+        to {
+          transform: translate3d(var(--drift, 12px), 110vh, 0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .festive-snowflake {
+          display: none;
+        }
+        .festive-scroll-section--reduced-motion .festive-bulb,
+        .festive-scroll-section--reduced-motion .festive-tree-light,
+        .festive-scroll-section--reduced-motion .festive-tree-star {
+          --lit: 1;
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <p style="padding: 2rem; text-align: center">Scroll ↓ into the festive section</p>
+
+  <section id="festive-hero" class="festive-scroll-section">
+    <!-- HTML: decor layer (first child) -->
+    <div class="festive-scroll-decor" aria-hidden="true">
+      <svg class="festive-wire-svg" viewBox="0 0 1200 48" preserveAspectRatio="none">
+        <path class="festive-wire-path" d="M0,32 C150,8 300,40 450,22 S750,38 900,18 S1050,36 1200,24" />
+      </svg>
+      <div id="festive-bulbs"></div>
+      <div class="festive-tree-slot">
+        <svg class="festive-tree-svg" viewBox="0 0 64 80" id="festive-tree"></svg>
+      </div>
+      <div class="festive-snow" id="festive-snow"></div>
+    </div>
+
+    <div class="festive-scroll-content">
+      <p style="font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: #1b4332">Festive demo</p>
+      <h1 style="font-size: 2.5rem; margin-top: 1rem">Your section content here</h1>
+      <p style="max-width: 28rem; margin: 1rem auto; color: #57534e">
+        Keep scrolling through this block — string lights turn on first, then the tree ornaments and star.
+      </p>
+      <div style="height: 50vh"></div>
+    </div>
+  </section>
+
+  <p style="padding: 4rem; text-align: center">Content below is unaffected.</p>
+
+    <script>
+      /* === JS: IntersectionObserver + scroll progress (vanilla) === */
+      ;(function () {
+        const section = document.getElementById("festive-hero")
+        const bulbsRoot = document.getElementById("festive-bulbs")
+        const treeSvg = document.getElementById("festive-tree")
+        const snowRoot = document.getElementById("festive-snow")
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+        const STRING = 24
+        const TREE = 8
+
+        for (let i = 0; i < STRING; i++) {
+          const t = i / (STRING - 1)
+          const wave = Math.sin(t * Math.PI * 2.3) * 14 + Math.sin(t * Math.PI * 5) * 4
+          const el = document.createElement("span")
+          el.className =
+            "festive-bulb festive-bulb--" + (i % 3 === 0 ? "gold" : i % 3 === 1 ? "red" : "green")
+          el.style.left = t * 100 + "%"
+          el.style.top = 12 + wave + "px"
+          el.dataset.index = String(i)
+          bulbsRoot.appendChild(el)
+        }
+
+        treeSvg.innerHTML =
+          '<circle class="festive-tree-star" cx="32" cy="6" r="4" fill="#f4d35e" data-i="0"/>' +
+          '<path d="M32 10L38 22H48L40 30L43 42L32 35L21 42L24 30L16 22H26L32 10Z" fill="#2d6a4f"/>' +
+          '<path d="M32 28L41 42H53L43 52L47 66L32 57L17 66L21 52L11 42H23L32 28Z" fill="#40916c"/>' +
+          '<path d="M32 52L40 64H52L42 72H22L12 64H24L32 52Z" fill="#1b4332"/>' +
+          '<rect x="28" y="72" width="8" height="8" rx="1" fill="#6d4c41"/>' +
+          [
+            [28, 36, 2.2, "#e11d48", 1],
+            [36, 32, 2, "#d4a017", 2],
+            [24, 48, 2, "#2563eb", 3],
+            [38, 46, 2.2, "#c73e3a", 4],
+            [32, 44, 1.8, "#f4d35e", 5],
+            [30, 58, 2, "#d4a017", 6],
+            [35, 62, 2, "#e11d48", 7],
+          ]
+            .map(
+              ([cx, cy, r, fill, i]) =>
+                '<circle class="festive-tree-light" cx="' +
+                cx +
+                '" cy="' +
+                cy +
+                '" r="' +
+                r +
+                '" fill="' +
+                fill +
+                '" data-i="' +
+                i +
+                '"/>'
+            )
+            .join("")
+
+        if (!reduceMotion) {
+          for (let i = 0; i < 24; i++) {
+            const f = document.createElement("span")
+            f.className = "festive-snowflake"
+            f.style.left = ((i * 17 + 7) % 100) + "%"
+            f.style.setProperty("--sz", 2 + (i % 4) + "px")
+            f.style.setProperty("--dur", 11 + (i % 9) + "s")
+            f.style.setProperty("--drift", -18 + (i % 37) + "px")
+            f.style.animationDelay = -(i * 0.7) + "s"
+            snowRoot.appendChild(f)
+          }
+        } else {
+          section.classList.add("festive-scroll-section--reduced-motion")
+        }
+
+        function clamp(n, a, b) {
+          return Math.min(b, Math.max(a, n))
+        }
+        function progress(el) {
+          const r = el.getBoundingClientRect()
+          const vh = window.innerHeight
+          const range = r.height + vh * 0.35
+          return clamp((vh * 0.82 - r.top) / range, 0, 1)
+        }
+        function lit(p, index, count, start, end) {
+          if (p <= start) return 0
+          if (p >= end) return 1
+          const t = (p - start) / (end - start)
+          return clamp(t * count - index, 0, 1)
+        }
+
+        function apply(p) {
+          bulbsRoot.querySelectorAll(".festive-bulb").forEach((node, i) => {
+            node.style.setProperty("--lit", lit(p, i, STRING, 0.02, 0.52))
+          })
+          treeSvg.querySelectorAll("[data-i]").forEach((node) => {
+            const i = Number(node.dataset.i)
+            node.style.setProperty("--lit", lit(p, i, TREE, 0.48, 0.98))
+          })
+        }
+
+        if (reduceMotion) {
+          apply(1)
+          return
+        }
+
+        let inView = false
+        let raf = 0
+        const io = new IntersectionObserver(([e]) => (inView = e.isIntersecting), { threshold: 0 })
+        io.observe(section)
+
+        function tick() {
+          if (inView) apply(progress(section))
+          raf = 0
+        }
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (!raf) raf = requestAnimationFrame(tick)
+          },
+          { passive: true }
+        )
+        window.addEventListener("resize", tick, { passive: true })
+        tick()
+      })()
+    </script>
+  </body>
+</html>

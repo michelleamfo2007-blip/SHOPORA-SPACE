@@ -1,0 +1,154 @@
+/* Festive scroll decor — scoped to .festive-scroll-section only */
+
+.festive-scroll-section {
+  --festive-p: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.festive-scroll-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  contain: strict;
+}
+
+.festive-scroll-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* —— String wire —— */
+.festive-wire-svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4.5rem;
+  width: 100%;
+  opacity: 0.85;
+}
+
+.festive-wire-path {
+  fill: none;
+  stroke: #2c2c2c;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+/* —— Fairy bulbs (warm palette) —— */
+.festive-bulb {
+  --lit: 0;
+  position: absolute;
+  width: 10px;
+  height: 14px;
+  border-radius: 50% 50% 45% 45%;
+  transform: translate(-50%, -50%) scale(calc(0.88 + 0.12 * var(--lit)));
+  opacity: calc(0.12 + 0.88 * var(--lit));
+  background: var(--bulb-color, #d4a017);
+  box-shadow:
+    0 0 calc(2px + 10px * var(--lit)) color-mix(in srgb, var(--bulb-color, #d4a017) 70%, transparent),
+    0 0 calc(20px * var(--lit)) color-mix(in srgb, var(--bulb-color, #d4a017) 45%, transparent);
+  transition: opacity 0.12s linear, transform 0.12s linear, box-shadow 0.15s linear;
+  will-change: opacity, transform;
+}
+
+.festive-bulb--gold {
+  --bulb-color: #e8b84a;
+}
+.festive-bulb--red {
+  --bulb-color: #c73e3a;
+}
+.festive-bulb--green {
+  --bulb-color: #3d8b5f;
+}
+
+/* —— Scroll-lit tree —— */
+.festive-tree-slot {
+  position: absolute;
+  left: 50%;
+  top: 5.5rem;
+  transform: translateX(-50%);
+  width: 11rem;
+  height: 13.5rem;
+}
+
+@media (min-width: 768px) {
+  .festive-tree-slot {
+    top: 6.25rem;
+    width: 13rem;
+    height: 16rem;
+  }
+}
+
+.festive-tree-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 16px rgba(27, 67, 50, 0.12));
+}
+
+.festive-tree-light {
+  --lit: 0;
+  opacity: calc(0.2 + 0.8 * var(--lit));
+  filter: drop-shadow(0 0 calc(6px * var(--lit)) rgba(244, 211, 94, 0.9));
+  transition: opacity 0.12s linear, filter 0.15s linear;
+}
+
+.festive-tree-star {
+  --lit: 0;
+  opacity: calc(0.25 + 0.75 * var(--lit));
+  filter: drop-shadow(0 0 calc(10px * var(--lit)) rgba(244, 211, 94, 0.95));
+}
+
+/* —— Snow (section only) —— */
+.festive-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.festive-snowflake {
+  position: absolute;
+  top: -8px;
+  width: var(--sz, 4px);
+  height: var(--sz, 4px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  opacity: var(--flake-opacity, 0.5);
+  animation: festive-snow-fall var(--dur, 14s) linear infinite;
+  animation-play-state: var(--snow-play, running);
+  will-change: transform;
+}
+
+@keyframes festive-snow-fall {
+  from {
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 12px), 110vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-bulb,
+  .festive-tree-light,
+  .festive-tree-star {
+    transition: none;
+  }
+
+  .festive-snowflake {
+    animation: none;
+    display: none;
+  }
+
+  .festive-scroll-section.festive-scroll-section--reduced-motion .festive-bulb,
+  .festive-scroll-section.festive-scroll-section--reduced-motion .festive-tree-light,
+  .festive-scroll-section.festive-scroll-section--reduced-motion .festive-tree-star {
+    --lit: 1;
+    opacity: 1;
+  }
+}
