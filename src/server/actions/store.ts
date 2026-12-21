@@ -9,6 +9,7 @@ import { requireStoreAccess } from "@/lib/store-access"
 import { storeSettingsFromFormData, updateStoreSettings } from "@/lib/store-settings"
 import { DEFAULT_BRAND_COLOR } from "@/lib/store-brand"
 import { checkStoreSlug } from "@/lib/store-onboarding"
+import { seedSampleProductsIfEmpty } from "@/lib/sample-products"
 
 export async function createStoreAction(formData: FormData) {
   const session = await getServerSession(authOptions)
@@ -56,6 +57,8 @@ export async function createStoreAction(formData: FormData) {
       }
     }
   })
+
+  await seedSampleProductsIfEmpty(store.id)
 
   // Redirect to the newly created store dashboard
   redirect(`/${store.id}`)
@@ -126,7 +129,9 @@ export async function completeSetupAction(formData: FormData) {
         currency
       }
     })
-    
+
+    await seedSampleProductsIfEmpty(storeId)
+
     return { redirectUrl: `/${storeId}` }
   } catch (error: any) {
     console.error("Store setup failed:", error)

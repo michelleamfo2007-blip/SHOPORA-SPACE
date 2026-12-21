@@ -4,7 +4,9 @@ import { db } from "@/lib/db"
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/auth";
 import { redirect } from "next/navigation"
+import { revalidatePath } from "next/cache"
 import { getProductLimitMessage } from "@/lib/plan-limits"
+import { deleteSampleProducts } from "@/lib/sample-products"
 import { requireStoreAccess } from "@/lib/store-access"
 
 export async function createProductAction(formData: FormData) {
@@ -95,5 +97,18 @@ export async function createProductAction(formData: FormData) {
   }
 
   redirect(`/${storeId}/products`)
+}
+
+export async function removeSampleProductsAction(formData: FormData) {
+  const session = await getServerSession(authOptions)
+  if (!session?.user?.id) throw new Error("Unauthorized")
+
+  const storeId = formData.get("storeId") as string
+  if (!storeId) throw new Error("Missing store")
+
+  await requireStoreAccess(storeId)
+  await deleteSampleProducts(storeId)
+  revalidatePath(`/${storeId}/products`)
+  revalidatePath(`/${storeId}`)
 }
 

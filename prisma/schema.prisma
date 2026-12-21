@@ -314,7 +314,9 @@ model Product {
   status      ProductStatus @default(ACTIVE)
   visibility  ProductVisibility @default(VISIBLE)
   isFeatured  Boolean  @default(false)
-  
+  /// Shopora demo listings for new stores — do not count toward plan product limits.
+  isSample    Boolean  @default(false)
+
   // Pricing & Inventory (Global)
   price       Float?
   compareAtPrice Float?

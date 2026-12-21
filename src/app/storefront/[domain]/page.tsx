@@ -6,6 +6,8 @@ import { db } from "@/lib/db"
 import { getStorefrontBasePath, whatsappLink } from "@/lib/storefront"
 import { ProductCard } from "@/components/storefront/ProductCard"
 import { blackFridayIsLive, withSaleOnProduct } from "@/lib/black-friday"
+import { christmasSeasonIsLive } from "@/lib/christmas-season"
+import { FestiveCollectionHeading } from "@/components/storefront/FestiveCollectionHeading"
 
 export default async function StorefrontHomePage({ params }: { params: Promise<{ domain: string }> }) {
   const { domain } = await params
@@ -20,7 +22,7 @@ export default async function StorefrontHomePage({ params }: { params: Promise<{
   const [products, categories, reviews] = await Promise.all([
     db.product.findMany({
       where: { storeId: store.id, status: "ACTIVE", visibility: "VISIBLE" },
-      include: { variants: { take: 2 } },
+      include: { variants: { take: 6 } },
       orderBy: { createdAt: "desc" },
       take: 8,
     }),
@@ -44,6 +46,7 @@ export default async function StorefrontHomePage({ params }: { params: Promise<{
   ])
 
   const saleLive = blackFridayIsLive(store)
+  const christmas = christmasSeasonIsLive()
   const shopProducts = products.map((p) => withSaleOnProduct(p, saleLive))
   const collections = categories.filter((cat) => cat.products.length > 0)
   const ribbon = [
@@ -196,23 +199,45 @@ export default async function StorefrontHomePage({ params }: { params: Promise<{
         </section>
       )}
 
-      <section id="shop" className="mx-auto max-w-7xl px-5 pt-12 md:px-8 md:pt-20">
-        <div className="mb-10 flex items-end justify-between gap-6">
-          <div>
+      <section
+        id="shop"
+        className={`mx-auto max-w-7xl px-5 pt-12 md:px-8 md:pt-20 ${christmas ? "rounded-none" : ""}`}
+      >
+        {christmas ? (
+          <FestiveCollectionHeading
+            kicker="The collection"
+            title="In stock"
+            trailing={
+              shopProducts.length > 0 ? (
+                <Link href={`${basePath}/products`} className="group hidden items-center gap-2 text-sm text-stone-900 sm:flex">
+                  <span className="border-b border-stone-900 pb-0.5">View all</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
+                </Link>
+              ) : undefined
+            }
+          />
+        ) : (
+          <div className="mb-10 flex items-end justify-between gap-6">
+            <div>
               <p className="store-kicker">The collection</p>
               <h2 className="mt-3 font-display text-4xl md:text-5xl">New arrivals</h2>
+            </div>
+            {shopProducts.length > 0 && (
+              <Link href={`${basePath}/products`} className="group hidden items-center gap-2 text-sm text-stone-900 sm:flex">
+                <span className="border-b border-stone-900 pb-0.5">View all</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
+              </Link>
+            )}
           </div>
-          {shopProducts.length > 0 && (
-            <Link href={`${basePath}/products`} className="group hidden items-center gap-2 text-sm text-stone-900 sm:flex">
-              <span className="border-b border-stone-900 pb-0.5">View all</span>
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
-            </Link>
-          )}
-        </div>
+        )}
 
         {shopProducts.length > 0 ? (
           <>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+            <div
+              className={`grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4 ${
+                christmas ? "rounded-sm bg-stone-100/60 p-4 md:p-6" : ""
+              }`}
+            >
               {shopProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -221,6 +246,7 @@ export default async function StorefrontHomePage({ params }: { params: Promise<{
                   basePath={basePath}
                   storeName={store.name}
                   blackFriday={saleLive}
+                  christmasSeason={christmas}
                 />
               ))}
             </div>

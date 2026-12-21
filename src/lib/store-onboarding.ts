@@ -3,6 +3,7 @@ import { sendEmail } from "@/lib/send-email"
 import { DEFAULT_BRAND_COLOR } from "@/lib/store-brand"
 import { TRIAL_PACKAGES, isTrialPackage, type PlanInterval } from "@/lib/plans"
 import { featuresForPlan, normalizePlan } from "@/lib/plan-features"
+import { seedSampleProductsIfEmpty } from "@/lib/sample-products"
 
 const RESERVED_SLUGS = ["www", "api", "app", "admin", "super-admin", "mail", "ftp", "blog", "shop", "store", "checkout"]
 const EARLY_BIRD_LIMIT = 15
@@ -167,6 +168,8 @@ export async function createStoreWithTrial(userId: string, input: NewStoreInput)
     })
     endDate = await startTrialSubscription(store.id, plan.id)
   }
+
+  await seedSampleProductsIfEmpty(store.id)
 
   if (endDate) {
     await sendTrialStartedEmails({ name: user.name, email: user.email }, input.planName, endDate, { needsSetup: false })

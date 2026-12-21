@@ -14,6 +14,8 @@ import {
 import { StoreSetupCard } from "@/components/dashboard/StoreSetupCard"
 import { GoalCard } from "@/components/dashboard/GoalCard"
 import type { StoreSetup } from "@/lib/store-setup"
+import { ProductLimitCard } from "@/components/dashboard/ProductLimitCard"
+import type { PlanName } from "@/lib/plan-features"
 
 interface DashboardOverviewClientProps {
   storeId: string
@@ -58,6 +60,13 @@ interface DashboardOverviewClientProps {
     amount: number
   }>
   setup: StoreSetup | null
+  productLimit: {
+    planName: PlanName
+    limit: number | null
+    count: number
+    atLimit: boolean
+    unlimited: boolean
+  }
   goal: { goal: number | null; achieved: number; percent: number | null; daysLeft: number; monthLabel: string } | null
 }
 
@@ -73,6 +82,7 @@ export function DashboardOverviewClient({
   bestSellers,
   chartData,
   setup,
+  productLimit,
   goal,
 }: DashboardOverviewClientProps) {
   const router = useRouter()
@@ -123,6 +133,16 @@ export function DashboardOverviewClient({
       </div>
 
       {setup && <StoreSetupCard storeId={storeId} setup={setup} />}
+
+      {!productLimit.unlimited && (
+        <ProductLimitCard
+          storeId={storeId}
+          planName={productLimit.planName}
+          count={productLimit.count}
+          limit={productLimit.limit}
+          atLimit={productLimit.atLimit}
+        />
+      )}
 
       {goal && <GoalCard storeId={storeId} currency={currency} goal={goal} />}
 
