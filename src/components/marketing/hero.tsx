@@ -10,31 +10,40 @@ import {
   type FeaturedStorefront,
 } from "@/components/marketing/mockups";
 import { ChristmasTree } from "@/components/christmas/ChristmasTree";
-import { FestiveScrollSection } from "@/components/marketing/FestiveScrollSection";
+import { FestiveHeroAccent } from "@/components/marketing/FestiveHeroAccent";
 
 export function Hero({ store, festive = false }: { store?: FeaturedStorefront | null; festive?: boolean }) {
   const backgrounds = (
-  <div
-    className={`pointer-events-none absolute inset-0 -z-10 ${
-      festive
-        ? "bg-[radial-gradient(55%_45%_at_75%_15%,rgba(45,106,79,0.14),transparent_68%),radial-gradient(40%_35%_at_15%_85%,rgba(212,160,23,0.12),transparent_70%),radial-gradient(30%_30%_at_50%_50%,rgba(200,161,101,0.08),transparent_65%)]"
-        : "bg-[radial-gradient(60%_50%_at_70%_20%,rgba(200,161,101,0.18),transparent_70%),radial-gradient(40%_40%_at_10%_80%,rgba(28,25,23,0.06),transparent_70%)]"
-    }`}
-  />
+    <div
+      className={`pointer-events-none absolute inset-0 -z-10 ${
+        festive
+          ? "bg-[radial-gradient(50%_40%_at_80%_10%,rgba(45,106,79,0.08),transparent_65%),radial-gradient(35%_30%_at_15%_90%,rgba(201,162,39,0.06),transparent_70%)]"
+          : "bg-[radial-gradient(60%_50%_at_70%_20%,rgba(200,161,101,0.18),transparent_70%),radial-gradient(40%_40%_at_10%_80%,rgba(28,25,23,0.06),transparent_70%)]"
+      }`}
+    />
   );
 
   const inner = (
-    <div className="mx-auto max-w-6xl">
+    <div className="relative mx-auto max-w-6xl">
+      {festive && (
+        <div
+          className="pointer-events-none absolute -right-2 top-8 hidden opacity-[0.85] md:block lg:right-4 lg:top-12"
+          aria-hidden
+        >
+          <ChristmasTree size="lg" decorated className="drop-shadow-sm" />
+        </div>
+      )}
+
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={`mx-auto max-w-3xl text-center ${festive ? "pt-[10.5rem] md:pt-[12rem]" : ""}`}
+        className="mx-auto max-w-3xl text-center"
       >
         {festive ? (
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#1b4332]/20 bg-[#1b4332]/5 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#1b4332]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-stone-900/10 bg-white/60 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-stone-600 backdrop-blur-sm">
             <ChristmasTree size="sm" decorated className="!h-4 !w-4" />
-            Scroll to light the tree
+            Festive season on Shopora
           </span>
         ) : (
           <p className="text-[11px] uppercase tracking-[0.32em] text-stone-500">
@@ -44,9 +53,9 @@ export function Hero({ store, festive = false }: { store?: FeaturedStorefront | 
         <h1 className="mt-6 font-display text-[3.4rem] leading-[0.92] tracking-[-0.02em] text-[#12100e] md:text-[6.2rem]">
           {festive ? (
             <>
-              Christmas-ready
+              Your shop,
               <br />
-              <span className="italic text-[#2d6a4f]">shops</span> for Ghana.
+              <span className="italic text-[#2d6a4f]">ready for December.</span>
             </>
           ) : (
             <>
@@ -58,7 +67,7 @@ export function Hero({ store, festive = false }: { store?: FeaturedStorefront | 
         </h1>
         <p className="mx-auto mt-7 max-w-xl text-[15px] leading-relaxed text-stone-600 md:text-lg">
           {festive
-            ? "Launch a storefront with festive product grids, seasonal styling for your customers, and the same MoMo checkout you trust — ready for December sales."
+            ? "Give customers a polished storefront with seasonal product styling, demo items to preview your brand, and MoMo checkout — same 0% commission."
             : "A storefront that looks like your brand, an app to run it from your phone, and riders who deliver across Accra. Customers pay you directly by Mobile Money or bank — Shopora takes nothing from the sale."}
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -68,9 +77,12 @@ export function Hero({ store, festive = false }: { store?: FeaturedStorefront | 
               festive ? "bg-[#1b4332] hover:bg-[#2d6a4f]" : "bg-[#12100e] hover:bg-stone-800"
             }`}
           >
-            {festive ? "Open your shop for December" : "Start your free month"} <ArrowRight className="h-4 w-4" />
+            Start your free month <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link href="#app" className="text-sm font-medium text-stone-700 underline decoration-stone-300 underline-offset-[6px] hover:text-stone-950">
+          <Link
+            href="#app"
+            className="text-sm font-medium text-stone-700 underline decoration-stone-300 underline-offset-[6px] hover:text-stone-950"
+          >
             See the iOS & Android app
           </Link>
         </div>
@@ -117,19 +129,19 @@ export function Hero({ store, festive = false }: { store?: FeaturedStorefront | 
     </div>
   );
 
+  const shellClass = "px-5 pb-16 pt-32 md:pb-24 md:pt-40";
+
   if (festive) {
     return (
-      <FestiveScrollSection className="px-5 pb-16 pt-36 md:pb-24 md:pt-44">
-        <div className="relative">
-          {backgrounds}
-          {inner}
-        </div>
-      </FestiveScrollSection>
+      <FestiveHeroAccent className={`${shellClass} pt-36 md:pt-44`}>
+        {backgrounds}
+        {inner}
+      </FestiveHeroAccent>
     );
   }
 
   return (
-    <section className="relative overflow-hidden px-5 pb-16 pt-32 md:pb-24 md:pt-40">
+    <section className={`relative overflow-hidden ${shellClass}`}>
       {backgrounds}
       {inner}
     </section>
