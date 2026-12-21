@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { FESTIVE_NAV_TOP } from "@/components/marketing/FestiveLandingRibbon";
+import { ChristmasTree } from "@/components/christmas/ChristmasTree";
 
 const links = [
   { href: "/#features", label: "Platform" },
@@ -15,11 +16,7 @@ const links = [
 function Logo({ festive }: { festive?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2 font-display text-[26px] leading-none tracking-tight text-[#12100e]">
-      {festive && (
-        <span className="text-base" aria-hidden>
-          🎄
-        </span>
-      )}
+      {festive && <ChristmasTree size="sm" decorated className="!h-6 !w-6" aria-hidden />}
       Shopora
     </Link>
   );

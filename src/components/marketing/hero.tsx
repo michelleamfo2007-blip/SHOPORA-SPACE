@@ -9,6 +9,7 @@ import {
   SellerHomeScreen,
   type FeaturedStorefront,
 } from "@/components/marketing/mockups";
+import { ChristmasTree } from "@/components/christmas/ChristmasTree";
 
 export function Hero({ store, festive = false }: { store?: FeaturedStorefront | null; festive?: boolean }) {
   return (
@@ -34,6 +35,18 @@ export function Hero({ store, festive = false }: { store?: FeaturedStorefront | 
         />
       )}
 
+      {festive && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-none absolute right-4 top-28 hidden opacity-90 md:block lg:right-12 lg:top-32"
+          aria-hidden
+        >
+          <ChristmasTree size="lg" decorated className="drop-shadow-md" />
+        </motion.div>
+      )}
+
       <div className="mx-auto max-w-6xl">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
@@ -42,9 +55,21 @@ export function Hero({ store, festive = false }: { store?: FeaturedStorefront | 
           className="mx-auto max-w-3xl text-center"
         >
           {festive ? (
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#1b4332]/20 bg-[#1b4332]/5 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#1b4332]">
-              <span aria-hidden>✦</span> Festive season on Shopora
-            </span>
+            <div className="flex flex-col items-center gap-4">
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.08 }}
+                className="flex justify-center drop-shadow-sm"
+                aria-hidden
+              >
+                <ChristmasTree size="hero" decorated />
+              </motion.div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#1b4332]/20 bg-[#1b4332]/5 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#1b4332]">
+                <ChristmasTree size="sm" decorated className="!h-4 !w-4" />
+                Festive season on Shopora
+              </span>
+            </div>
           ) : (
             <p className="text-[11px] uppercase tracking-[0.32em] text-stone-500">
               Online store · Seller app · Accra delivery
