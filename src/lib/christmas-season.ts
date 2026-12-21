@@ -8,3 +8,6 @@ export function christmasSeasonIsLive(now = new Date()) {
 }
 
 export const CHRISTMAS_ANNOUNCEMENT = "Christmas collection — festive picks & gifts for the season"
+
+export const SHOPORA_FESTIVE_ANNOUNCEMENT =
+  "Festive season on Shopora — Christmas-ready storefronts for every seller"
