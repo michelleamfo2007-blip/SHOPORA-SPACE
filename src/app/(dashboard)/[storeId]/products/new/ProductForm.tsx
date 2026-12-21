@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Plus, Trash2, RefreshCw, Globe, Lock, ImageIcon, Wand2 } from "lucide-react"
 import { MediaUploader } from "@/components/dashboard/MediaUploader"
+import { VariantImageUpload } from "@/components/dashboard/VariantImageUpload"
 import { MultiImageUploader } from "@/components/dashboard/MultiImageUploader"
 import { buildProductDescription } from "@/lib/product-description"
 import { toast } from "sonner"
@@ -320,7 +321,10 @@ export function ProductForm({ storeId, initialData }: ProductFormProps) {
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Variants (Optional)</CardTitle>
-                <CardDescription>Does this product come in different sizes or colors?</CardDescription>
+                <CardDescription>
+                  Add options like <strong className="font-medium text-slate-700">Color</strong> or Size. For each colour (or
+                  size/colour combo), upload a photo so shoppers see the right image when they pick a variant.
+                </CardDescription>
               </div>
               <Button type="button" variant="outline" size="sm" onClick={addOption}>
                 <Plus className="h-4 w-4 mr-2"/> Add Option
@@ -330,12 +334,12 @@ export function ProductForm({ storeId, initialData }: ProductFormProps) {
               {options.map((option, index) => (
                 <div key={index} className="flex flex-col md:flex-row items-start gap-4 p-4 border rounded-lg bg-slate-50/50 relative">
                   <div className="grid gap-2 w-full md:flex-1 pr-8 md:pr-0">
-                    <Label>Option Name (e.g. Size)</Label>
-                    <Input value={option.name} onChange={e => updateOptionName(index, e.target.value)} />
+                    <Label>Option name</Label>
+                    <Input value={option.name} onChange={e => updateOptionName(index, e.target.value)} placeholder="Color" />
                   </div>
                   <div className="grid gap-2 w-full md:flex-[2]">
-                    <Label>Values (comma separated)</Label>
-                    <Input value={option.valueString !== undefined ? option.valueString : option.values.join(", ")} placeholder="Small, Medium, Large" onChange={e => updateOptionValues(index, e.target.value)} />
+                    <Label>Choices (comma separated)</Label>
+                    <Input value={option.valueString !== undefined ? option.valueString : option.values.join(", ")} placeholder="Red, Blue, Black" onChange={e => updateOptionValues(index, e.target.value)} />
                   </div>
                   <Button type="button" variant="ghost" className="absolute top-2 right-2 md:static md:mt-7 text-red-500 hover:text-red-700 hover:bg-red-50 p-2" onClick={() => removeOption(index)}>
                     <Trash2 className="h-4 w-4" />
@@ -345,14 +349,30 @@ export function ProductForm({ storeId, initialData }: ProductFormProps) {
 
               {variants.length > 0 && (
                 <div className="mt-4 border rounded-lg overflow-hidden">
-                  <div className="bg-slate-100 px-4 py-3 border-b font-medium text-sm flex justify-between items-center">
-                    <span>Generated Variants ({variants.length})</span>
+                  <div className="bg-slate-100 px-4 py-3 border-b text-sm">
+                    <div className="font-medium">Variants ({variants.length})</div>
+                    <p className="mt-0.5 text-xs font-normal text-slate-600">Tap the image box on each row to upload that colour or size photo.</p>
                   </div>
-                  <div className="divide-y max-h-[400px] overflow-y-auto">
+                  <div className="hidden md:grid grid-cols-12 gap-3 border-b bg-slate-50 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="col-span-2 text-center">Photo</span>
+                    <span className="col-span-3">Variant</span>
+                    <span className="col-span-2">Price</span>
+                    <span className="col-span-2">Stock</span>
+                    <span className="col-span-3">SKU</span>
+                  </div>
+                  <div className="divide-y max-h-[520px] overflow-y-auto">
                     {variants.map((variant, index) => (
-                      <div key={index} className="p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center bg-white hover:bg-slate-50 transition-colors">
-                        <div className="md:col-span-3 font-medium text-sm text-slate-800 break-words mb-2 md:mb-0">{variant.name}</div>
-                        <div className="md:col-span-3 flex items-center gap-2">
+                      <div key={index} className="p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-start bg-white hover:bg-slate-50 transition-colors">
+                        <div className="md:col-span-2 flex md:justify-center">
+                          <VariantImageUpload
+                            storeId={storeId}
+                            imageUrl={variant.imageBase64}
+                            label={`Photo for ${variant.name}`}
+                            onChange={(url) => updateVariant(index, "imageBase64", url)}
+                          />
+                        </div>
+                        <div className="md:col-span-3 font-medium text-sm text-slate-800 break-words pt-1">{variant.name}</div>
+                        <div className="md:col-span-2 flex items-center gap-2">
                           <span className="text-xs text-slate-500 md:hidden w-12 font-medium">Price</span>
                           <Input type="number" size={1} className="h-8 text-sm flex-1" placeholder="Price" value={variant.price} onChange={e => updateVariant(index, "price", e.target.value)} />
                         </div>
@@ -360,7 +380,7 @@ export function ProductForm({ storeId, initialData }: ProductFormProps) {
                           <span className="text-xs text-slate-500 md:hidden w-12 font-medium">Stock</span>
                           <Input type="number" className="h-8 text-sm flex-1" placeholder="Stock" value={variant.stockCount} onChange={e => updateVariant(index, "stockCount", e.target.value)} />
                         </div>
-                        <div className="md:col-span-4 flex items-center gap-2">
+                        <div className="md:col-span-3 flex items-center gap-2">
                           <span className="text-xs text-slate-500 md:hidden w-12 font-medium">SKU</span>
                           <Input className="h-8 text-sm flex-1" placeholder="SKU" value={variant.sku} onChange={e => updateVariant(index, "sku", e.target.value)} />
                         </div>

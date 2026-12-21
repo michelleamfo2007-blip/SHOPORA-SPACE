@@ -1,7 +1,7 @@
 /** Validates sizes/colours sent from the mobile app (same shape the web product form uses). */
 
 export type OptionInput = { name: string; values: string[] }
-export type VariantRow = { name: string; price: number; stockCount: number }
+export type VariantRow = { name: string; price: number; stockCount: number; imageBase64?: string }
 
 /** What the seller paid per item. Empty / invalid means "not set" (profit is then left out of reports). */
 export function parseCostPrice(raw: unknown) {
@@ -44,19 +44,26 @@ export function combinationNames(options: OptionInput[]) {
 
 /** Matches the app's per-combination price/stock to the generated names, filling gaps with the base price. */
 export function variantRows(options: OptionInput[], raw: unknown, basePrice: number): VariantRow[] {
-  const incoming = new Map<string, { price?: unknown; stockCount?: unknown }>()
+  const incoming = new Map<string, { price?: unknown; stockCount?: unknown; imageUrl?: unknown; imageBase64?: unknown }>()
   if (Array.isArray(raw)) {
-    for (const v of raw as { name?: unknown; price?: unknown; stockCount?: unknown }[]) {
+    for (const v of raw as { name?: unknown; price?: unknown; stockCount?: unknown; imageUrl?: unknown; imageBase64?: unknown }[]) {
       if (typeof v?.name === "string") incoming.set(v.name, v)
     }
   }
   return combinationNames(options).map((name) => {
     const v = incoming.get(name)
     const price = Number(v?.price)
+    const image =
+      typeof v?.imageUrl === "string" && v.imageUrl.trim()
+        ? v.imageUrl.trim()
+        : typeof v?.imageBase64 === "string" && v.imageBase64.trim()
+          ? v.imageBase64.trim()
+          : undefined
     return {
       name,
       price: Number.isFinite(price) && price > 0 ? price : basePrice,
       stockCount: Math.max(0, Math.floor(Number(v?.stockCount) || 0)),
+      ...(image ? { imageBase64: image } : {}),
     }
   })
 }
