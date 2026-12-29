@@ -26,7 +26,6 @@ type Props = {
   autoFocusSearch?: boolean;
   storeName?: string;
   blackFriday?: boolean;
-  christmasSeason?: boolean;
 };
 
 function priceOf(p: Product) {
@@ -52,7 +51,6 @@ export function ProductsClient({
   autoFocusSearch,
   storeName,
   blackFriday,
-  christmasSeason,
 }: Props) {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [sortOption, setSortOption] = useState("newest");
@@ -157,11 +155,7 @@ export function ProductsClient({
       </div>
 
       {sortedProducts.length > 0 ? (
-        <div
-          className={`grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4 ${
-            christmasSeason ? "rounded-sm bg-stone-100/60 p-4 md:p-6" : ""
-          }`}
-        >
+        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
           {sortedProducts.map((product) => (
             <ProductCard
               key={product.id}
@@ -170,7 +164,6 @@ export function ProductsClient({
               basePath={basePath}
               storeName={storeName}
               blackFriday={blackFriday}
-              christmasSeason={christmasSeason}
             />
           ))}
         </div>

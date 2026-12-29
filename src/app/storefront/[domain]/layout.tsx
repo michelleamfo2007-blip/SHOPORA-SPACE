@@ -11,7 +11,6 @@ import { MobileMenu } from "@/components/storefront/MobileMenu"
 import { SocialIcons } from "@/components/storefront/SocialIcons"
 import { StoreAnalyticsTracker } from "@/components/storefront/StoreAnalyticsTracker"
 import { blackFridayIsLive } from "@/lib/black-friday"
-import { CHRISTMAS_ANNOUNCEMENT, christmasSeasonIsLive } from "@/lib/christmas-season"
 
 export async function generateMetadata({ params }: { params: Promise<{ domain: string }> }): Promise<Metadata> {
   const { domain } = await params
@@ -101,7 +100,6 @@ export default async function StorefrontLayout({
       where: { storeId: store.id, products: { some: { status: "ACTIVE", visibility: "VISIBLE" } } },
     })) > 0
 
-  const christmas = christmasSeasonIsLive()
   const blackFriday = blackFridayIsLive(store)
 
   const navLinks = [
@@ -113,14 +111,10 @@ export default async function StorefrontLayout({
 
   return (
     <div className={`store-atelier ${fontClasses} flex min-h-screen w-full max-w-[100vw] flex-col overflow-x-clip`} style={themeStyle}>
-      {(store.announcementText || blackFriday || christmas) && (
-        <div
-          className={`px-4 py-1.5 text-center text-[10px] tracking-[0.14em] text-[#f7f3ec] ${
-            store.announcementText || blackFriday ? "bg-[var(--store-gold)]" : "bg-[#1b4332]"
-          }`}
-        >
+      {(store.announcementText || blackFriday) && (
+        <div className="bg-[var(--store-gold)] px-4 py-1.5 text-center text-[10px] tracking-[0.14em] text-[#f7f3ec]">
           <p className="mx-auto line-clamp-1 max-w-5xl">
-            {store.announcementText || (blackFriday ? "Black Friday sale on now" : CHRISTMAS_ANNOUNCEMENT)}
+            {store.announcementText || "Black Friday sale on now"}
           </p>
         </div>
       )}

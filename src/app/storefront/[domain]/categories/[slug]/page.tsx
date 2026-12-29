@@ -5,7 +5,6 @@ import { db } from "@/lib/db";
 import { getStorefrontBasePath } from "@/lib/storefront";
 import { ProductsClient } from "../../products/ProductsClient";
 import { blackFridayIsLive, withSaleOnProduct } from "@/lib/black-friday";
-import { christmasSeasonIsLive } from "@/lib/christmas-season";
 
 export default async function CategoryProductsPage({
   params,
@@ -58,7 +57,6 @@ export default async function CategoryProductsPage({
         basePath={basePath}
         storeName={store.name}
         blackFriday={blackFridayIsLive(store)}
-        christmasSeason={christmasSeasonIsLive()}
       />
     </div>
   );

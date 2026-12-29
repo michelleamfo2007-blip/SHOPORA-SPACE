@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { FESTIVE_NAV_TOP } from "@/components/marketing/FestiveLandingRibbon";
-import { ChristmasTree } from "@/components/christmas/ChristmasTree";
 
 const links = [
   { href: "/#features", label: "Platform" },
@@ -13,16 +11,15 @@ const links = [
   { href: "/#pricing", label: "Pricing" },
 ];
 
-function Logo({ festive }: { festive?: boolean }) {
+function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 font-display text-[26px] leading-none tracking-tight text-[#12100e]">
-      {festive && <ChristmasTree size="sm" decorated className="!h-6 !w-6" aria-hidden />}
+    <Link href="/" className="font-display text-[26px] leading-none tracking-tight text-[#12100e]">
       Shopora
     </Link>
   );
 }
 
-export function Navbar({ festive = false }: { festive?: boolean }) {
+export function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -45,18 +42,14 @@ export function Navbar({ festive = false }: { festive?: boolean }) {
   return (
     <>
       <header
-        className={`fixed left-0 right-0 z-50 transition-colors duration-300 ${festive ? FESTIVE_NAV_TOP : "top-0"} ${
+        className={`fixed left-0 right-0 top-0 z-50 transition-colors duration-300 ${
           scrolled
-            ? festive
-              ? "border-b border-[#1b4332]/15 bg-[#f6f2ea]/90 backdrop-blur-xl"
-              : "border-b border-stone-900/10 bg-[#f6f2ea]/85 backdrop-blur-xl"
-            : festive
-              ? "bg-[#f6f2ea]/40 backdrop-blur-sm"
-              : "bg-transparent"
+            ? "border-b border-stone-900/10 bg-[#f6f2ea]/85 backdrop-blur-xl"
+            : "bg-transparent"
         }`}
       >
         <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
-          <Logo festive={festive} />
+          <Logo />
 
           <nav className="hidden items-center gap-9 text-[13px] text-stone-600 md:flex">
             {links.map((link) => (
@@ -72,9 +65,7 @@ export function Navbar({ festive = false }: { festive?: boolean }) {
             </Link>
             <Link
               href="/signup"
-              className={`rounded-full px-5 py-2.5 text-[13px] font-medium text-white transition-colors ${
-                festive ? "bg-[#1b4332] hover:bg-[#2d6a4f]" : "bg-[#12100e] hover:bg-stone-800"
-              }`}
+              className="rounded-full bg-[#12100e] px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-stone-800"
             >
               Start free month
             </Link>
@@ -92,9 +83,9 @@ export function Navbar({ festive = false }: { festive?: boolean }) {
       </header>
 
       {open && (
-        <div className={`fixed inset-0 z-[60] flex flex-col bg-[#f6f2ea] md:hidden ${festive ? "pt-[34px]" : ""}`}>
+        <div className="fixed inset-0 z-[60] flex flex-col bg-[#f6f2ea] md:hidden">
           <div className="flex h-[72px] items-center justify-between border-b border-stone-900/10 px-5">
-            <Logo festive={festive} />
+            <Logo />
             <button
               type="button"
               onClick={() => setOpen(false)}
