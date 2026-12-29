@@ -4,10 +4,22 @@ import { PrismaPg } from "@prisma/adapter-pg"
 
 const connectionString = process.env.DATABASE_URL
 
+function remotePostgresSsl(url: string | undefined) {
+  if (!url) return undefined
+  const host = url.includes("@") ? url.split("@")[1]?.split("/")[0]?.toLowerCase() ?? "" : url.toLowerCase()
+  if (
+    host.includes("neon.tech") ||
+    host.includes("supabase.co") ||
+    host.includes("pooler.supabase.com")
+  ) {
+    return { rejectUnauthorized: false as const }
+  }
+  return undefined
+}
+
 const pool = new Pool({
   connectionString,
-  // Neon on Vercel needs explicit TLS; strip channel_binding if connections fail at runtime.
-  ssl: connectionString?.includes("neon.tech") ? { rejectUnauthorized: false } : undefined,
+  ssl: remotePostgresSsl(connectionString),
 })
 const adapter = new PrismaPg(pool)
 

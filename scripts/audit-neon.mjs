@@ -24,10 +24,9 @@ const variants = await db.productVariant.count({
   where: { imageUrl: { contains: "supabase.co" } },
 })
 
-console.log("--- Shopora Neon audit ---")
+console.log("--- Shopora DB audit ---")
 console.log("DATABASE_URL host:", dbHost)
-console.log("Neon:", dbHost.includes("neon.tech") ? "yes" : "NO — fix DATABASE_URL")
-console.log("Supabase in DATABASE_URL:", dbHost.includes("supabase") ? "YES — fix" : "no")
+console.log("Provider:", dbHost.includes("neon.tech") ? "Neon" : dbHost.includes("supabase") ? "Supabase" : "other")
 console.log("")
 console.log("Data:", {
   stores: await db.store.count(),
