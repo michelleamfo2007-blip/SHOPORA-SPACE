@@ -267,6 +267,8 @@ export type FeaturedStorefront = {
   subtext: string | null
   heroImage: string
   products: { name: string; price: string; image: string }[]
+  /** Example mockup only — hide “live store” links on the landing page. */
+  demo?: boolean
 }
 
 /** A seller's storefront as customers see it, in a browser window. */

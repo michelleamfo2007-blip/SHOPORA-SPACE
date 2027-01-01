@@ -4,10 +4,11 @@ import { motion } from "framer-motion";
 import { Phone, RiderScreen, SellerHomeScreen, StoreBadges, VerifyScreen } from "@/components/marketing/mockups";
 
 const sellerPoints = [
-  "Order and payment alerts on your lock screen",
-  "Verify MoMo payments and update orders in a tap",
-  "Add products from your camera, with sizes and colours",
-  "Stock, discounts, reviews, delivery and settings",
+  "New-order and payment alerts on your lock screen",
+  "Verify MoMo, update orders, and record WhatsApp sales",
+  "Add products from your camera — sizes, colours and photos",
+  "Shop till, stock, discounts, delivery and billing",
+  "Run more than one store from the same login",
 ];
 
 const riderPoints = [
@@ -29,9 +30,9 @@ export function AppShowcase() {
               <span className="italic text-[#c8a165]">in your pocket.</span>
             </h2>
             <p className="mt-6 max-w-md text-[15px] leading-relaxed text-stone-400">
-              One app for iPhone and Android, with two doors: <span className="text-white">I sell on Shopora</span> and{" "}
-              <span className="text-white">I deliver for Shopora</span>. Your customers keep shopping on your website —
-              no download needed.
+              One app for iPhone and Android: <span className="text-white">I sell on Shopora</span> for your dashboard,
+              till and orders, and <span className="text-white">I deliver for Shopora</span> for riders. Shoppers use
+              your website — they never need the app.
             </p>
             <div className="mt-8">
               <StoreBadges dark />

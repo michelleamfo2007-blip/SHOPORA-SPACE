@@ -5,27 +5,27 @@ import { motion } from "framer-motion";
 const features = [
   {
     title: "Paid straight to you",
-    body: "Customers pay by Mobile Money or bank transfer into your own account. Shopora never holds your money and takes 0% of the sale.",
+    body: "Customers pay by Mobile Money or bank into your own account. Shopora never holds your money and takes 0% of the sale.",
   },
   {
     title: "A store that feels like your brand",
-    body: "Your logo, cover, colour, announcement bar and story — all on your own address, yourstore.shopora.space.",
+    body: "Your logo, colours, announcement bar and story on yourstore.shopora.space — plus sample demo products on day one so you can preview before you upload.",
   },
   {
-    title: "Product pages that sell",
-    body: "Sizes and colours, swipeable photos, star reviews, sold-out states and one-tap sharing to WhatsApp and Instagram.",
+    title: "Website and shop till",
+    body: "Sell online with variants and photos, or use the shop till on Professional and Business to record walk-in sales and keep stock in sync.",
+  },
+  {
+    title: "WhatsApp & Instagram orders",
+    body: "Log orders from DMs in the app, send payment reminders, and share product links customers can buy from without a long chat thread.",
   },
   {
     title: "Delivery across Accra",
-    body: "Shopora riders collect from you and deliver to the customer’s exact GPS pin, with a live rate at checkout and a 6-digit code at the door.",
+    body: "Shopora riders collect from you and deliver to the customer’s GPS pin, with a live rate at checkout and a 6-digit code at the door.",
   },
   {
-    title: "Orders that look after themselves",
-    body: "Lock-screen alerts for every order, and confirmation, shipping and delivery emails sent to customers for you.",
-  },
-  {
-    title: "Stock you can trust",
-    body: "Nobody can buy more than you have. Cancelled orders return to stock, and low-stock items surface on your dashboard.",
+    title: "Stock and team you can trust",
+    body: "Nobody can buy more than you have. Staff accounts on Business, sales reports, and low-stock alerts on your dashboard.",
   },
 ];
 
@@ -36,7 +36,7 @@ export function Features() {
         <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-end">
           <p className="text-[11px] uppercase tracking-[0.32em] text-stone-500">01 — The platform</p>
           <h2 className="font-display text-4xl leading-[1.02] tracking-[-0.01em] text-[#12100e] md:text-6xl">
-            Everything a modern Ghanaian shop needs. <span className="italic text-stone-500">Nothing it doesn’t.</span>
+            From first product to delivered order. <span className="italic text-stone-500">One platform.</span>
           </h2>
         </div>
 

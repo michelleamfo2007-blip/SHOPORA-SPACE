@@ -23,7 +23,9 @@ export function Pricing() {
               One monthly price. <span className="italic text-stone-500">The sale stays yours.</span>
             </h2>
             <p className="mt-5 max-w-lg text-[15px] text-stone-600">
-              Every plan starts with a free month. No share of revenue, ever. Pay your plan by MoMo or bank transfer.
+              Every plan starts with a <strong className="font-medium text-stone-800">full month free</strong>. No share
+              of revenue, ever. Upgrade anytime; pay your plan by MoMo or bank transfer. You can run multiple stores on
+              one account.
             </p>
           </div>
         </div>

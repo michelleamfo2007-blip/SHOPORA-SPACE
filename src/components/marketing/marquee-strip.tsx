@@ -4,9 +4,10 @@ const items = [
   "AT Money",
   "Bank transfer",
   "0% commission",
+  "Shop till on Pro",
   "Delivery across Accra",
-  "iOS & Android app",
-  "Record WhatsApp orders",
+  "Seller app for iOS & Android",
+  "Demo products on signup",
 ]
 
 export function MarqueeStrip() {

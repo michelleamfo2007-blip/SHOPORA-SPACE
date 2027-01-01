@@ -27,41 +27,6 @@ function money(currency: string, amount: number) {
   return `${currency} ${amount.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-function swatchColor(name: string) {
-  const key = name.toLowerCase().trim()
-  const map: Record<string, string> = {
-    black: "#1c1917",
-    white: "#f5f5f4",
-    red: "#b91c1c",
-    green: "#166534",
-    blue: "#1d4ed8",
-    navy: "#1e3a5f",
-    pink: "#db2777",
-    gold: "#ca8a04",
-    beige: "#d6d3d1",
-    brown: "#78350f",
-    cream: "#fef3c7",
-    grey: "#6b7280",
-    gray: "#6b7280",
-  }
-  for (const [word, hex] of Object.entries(map)) {
-    if (key.includes(word)) return hex
-  }
-  return "#d6d3d1"
-}
-
-function variantSwatches(variants: any[]) {
-  return variants
-    .filter((v) => v?.name && v.name !== "Default")
-    .slice(0, 5)
-    .map((v) => ({
-      key: v.id ?? v.name,
-      name: v.name as string,
-      image: v.imageUrl as string | null | undefined,
-      color: swatchColor(String(v.name)),
-    }))
-}
-
 export function ProductCard({ product, currency, basePath, storeName, blackFriday }: ProductCardProps) {
   const cart = useCart()
   const { isFavorite, toggleFavorite } = useFavorites()
@@ -77,7 +42,6 @@ export function ProductCard({ product, currency, basePath, storeName, blackFrida
   const hasChoices = (product.variants?.length ?? 0) > 1
   const soldOut = !hasChoices && typeof variant?.stockCount === "number" && variant.stockCount <= 0
   const showSaleBar = Boolean(blackFriday && onSale)
-  const swatches = variantSwatches(product.variants ?? [])
 
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
@@ -182,29 +146,6 @@ export function ProductCard({ product, currency, basePath, storeName, blackFrida
           <span className={onSale ? "font-semibold text-[#c2410c]" : "text-[var(--store-muted)]"}>{money(currency, price)}</span>
           {onSale && <span className="text-xs text-stone-400 line-through">{money(currency, compareAtPrice!)}</span>}
         </div>
-
-        {swatches.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {swatches.map((s) =>
-              s.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={s.key}
-                  src={s.image}
-                  alt=""
-                  className="h-5 w-5 rounded-full object-cover ring-1 ring-stone-300"
-                />
-              ) : (
-                <span
-                  key={s.key}
-                  title={s.name}
-                  className="h-5 w-5 rounded-full ring-1 ring-stone-300"
-                  style={{ backgroundColor: s.color }}
-                />
-              )
-            )}
-          </div>
-        )}
 
         {!soldOut && (
           <div className="mt-auto pt-3">

@@ -8,11 +8,12 @@ import { Pricing } from "@/components/marketing/pricing";
 import { Footer } from "@/components/marketing/footer";
 import { PlatformAnalyticsTracker } from "@/components/marketing/PlatformAnalyticsTracker";
 import { getFeaturedStorefront } from "@/lib/featured-storefront";
+import { MARKETING_DEMO_STOREFRONT } from "@/lib/marketing-demo-storefront";
 
 export const revalidate = 300;
 
 export default async function Home() {
-  const featuredStore = await getFeaturedStorefront();
+  const featuredStore = (await getFeaturedStorefront()) ?? MARKETING_DEMO_STOREFRONT;
 
   return (
     <div className="min-h-screen bg-[#f6f2ea] text-[#12100e] lining-nums selection:bg-[#12100e] selection:text-white">

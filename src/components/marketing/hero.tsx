@@ -23,16 +23,16 @@ export function Hero({ store }: { store?: FeaturedStorefront | null }) {
           className="mx-auto max-w-3xl text-center"
         >
           <p className="text-[11px] uppercase tracking-[0.32em] text-stone-500">
-            Online store · Seller app · Accra delivery
+            Built for Ghanaian sellers
           </p>
           <h1 className="mt-6 font-display text-[3.4rem] leading-[0.92] tracking-[-0.02em] text-[#12100e] md:text-[6.2rem]">
-            Your shop,
+            Your store online.
             <br />
-            <span className="italic text-[#8a6a3d]">beautifully</span> run.
+            <span className="italic text-[#8a6a3d]">Paid on MoMo.</span>
           </h1>
           <p className="mx-auto mt-7 max-w-xl text-[15px] leading-relaxed text-stone-600 md:text-lg">
-            A storefront that looks like your brand, an app to run it from your phone, and riders who deliver across
-            Accra. Customers pay you directly by Mobile Money or bank — Shopora takes nothing from the sale.
+            A branded shop at yourstore.shopora.space, a seller app for orders and stock, and Accra delivery with live
+            rates at checkout. Customers pay you directly — Shopora takes 0% of every sale.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
@@ -59,7 +59,7 @@ export function Hero({ store }: { store?: FeaturedStorefront | null }) {
         >
           <div className="md:pl-28 lg:pl-40">
             <BrowserStorefront store={store} />
-            {store && (
+            {store && !store.demo && (
               <a
                 href={`https://${store.domain}`}
                 target="_blank"
@@ -70,13 +70,16 @@ export function Hero({ store }: { store?: FeaturedStorefront | null }) {
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             )}
+            {store?.demo && (
+              <p className="mt-4 hidden text-right text-[11px] text-stone-400 md:block">Example storefront preview</p>
+            )}
           </div>
           <div className="relative z-10 -mt-20 flex justify-center md:absolute md:-bottom-12 md:left-4 md:mt-0 md:block xl:-left-4">
             <Phone className="-rotate-[3deg] md:-rotate-[4deg]">
               <SellerHomeScreen storeName={store?.name} />
             </Phone>
           </div>
-          {store && (
+          {store && !store.demo && (
             <a
               href={`https://${store.domain}`}
               target="_blank"
