@@ -9,7 +9,7 @@ export async function checkStoreSlugAction(slug: string) {
   return { slug: clean, available: !error, reason: error }
 }
 
-/** Adds another store to the signed-in seller's account, with its own free month. */
+/** Adds another store to the signed-in seller's account, with its own 14-day trial. */
 export async function createAnotherStoreAction(input: { name: string; slug: string; planName: string; interval: string; currency: string }) {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) return { error: "Please log in again." }

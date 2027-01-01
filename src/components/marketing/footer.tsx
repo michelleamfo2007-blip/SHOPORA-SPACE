@@ -16,7 +16,7 @@ export function Footer() {
               <span className="italic text-[#c8a165]">this week.</span>
             </h2>
             <p className="mt-6 max-w-md text-[15px] text-stone-400">
-              Create an account and your free month starts the moment your store is created.
+              Create an account and your 14-day free trial starts the moment your store is created.
             </p>
           </div>
           <div className="flex flex-col gap-6">
@@ -24,7 +24,7 @@ export function Footer() {
               href="/signup"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-medium text-stone-950 hover:bg-stone-100"
             >
-              Start your free month <ArrowRight className="h-4 w-4" />
+              Start your free trial <ArrowRight className="h-4 w-4" />
             </Link>
             <StoreBadges dark />
           </div>

@@ -30,7 +30,7 @@ export default async function NewStorePage() {
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-stone-950">Create another store</h1>
           <p className="mt-1 text-stone-500">
-            Run a second brand from the same login. Each store has its own web address, products, orders and plan, and starts with a free month.
+            Run a second brand from the same login. Each store has its own web address, products, orders and plan, and starts with a 14-day free trial.
           </p>
         </div>
         <NewStoreForm packages={TRIAL_PACKAGES} currencies={STORE_CURRENCIES} />

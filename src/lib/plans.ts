@@ -1,4 +1,4 @@
-/** Subscription packages a new seller picks from to start their 1-month free trial (website + app). */
+/** Subscription packages a new seller picks to start their free trial (website + app). */
 export const TRIAL_PACKAGES = [
   {
     name: "Starter",

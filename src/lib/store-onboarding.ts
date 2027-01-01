@@ -4,6 +4,7 @@ import { DEFAULT_BRAND_COLOR } from "@/lib/store-brand"
 import { TRIAL_PACKAGES, isTrialPackage, type PlanInterval } from "@/lib/plans"
 import { featuresForPlan, normalizePlan } from "@/lib/plan-features"
 import { seedSampleProductsIfEmpty } from "@/lib/sample-products"
+import { NEW_TRIAL_MARKETING_LABEL, newSellerTrialEndDate } from "@/lib/trial-period"
 
 const RESERVED_SLUGS = ["www", "api", "app", "admin", "super-admin", "mail", "ftp", "blog", "shop", "store", "checkout"]
 const EARLY_BIRD_LIMIT = 15
@@ -60,10 +61,9 @@ export async function findOrCreatePlan(planName: string, interval: string) {
   })
 }
 
-/** 1-month free trial; the first stores get the early-bird flag. */
+/** Free trial for new stores (14 days). Existing subscriptions keep their saved period end. */
 export async function startTrialSubscription(storeId: string, planId: string) {
-  const endDate = new Date()
-  endDate.setMonth(endDate.getMonth() + 1)
+  const endDate = newSellerTrialEndDate()
   const earlyBirdCount = await db.subscription.count({ where: { isEarlyBird: true } })
 
   await db.subscription.create({
@@ -88,12 +88,12 @@ export async function sendTrialStartedEmails(
     await sendEmail({
       from: "Michelle from Shopora <billing@shopora.space>",
       to: user.email,
-      subject: "Your Shopora 1-month free trial has started",
+      subject: `Your Shopora ${NEW_TRIAL_MARKETING_LABEL} has started`,
       html: `
         <p>Hi ${user.name || user.email.split("@")[0]},</p>
-        <p>Your Shopora 1-month free trial has started!</p>
+        <p>Your Shopora <strong>${NEW_TRIAL_MARKETING_LABEL}</strong> has started!</p>
         <p>You currently have access to the ${planName} plan.</p>
-        <p>Your trial ends on ${endDate.toLocaleDateString()}. After your 1-month trial, your subscription will need to be renewed manually to keep your store active.</p>
+        <p>Your trial ends on ${endDate.toLocaleDateString()}. When it ends, submit payment in Billing to keep your store active.</p>
         ${
           needsSetup
             ? `<p>Click here to finish setting up your store:<br><a href="https://shopora.space/onboarding">https://shopora.space/onboarding</a></p>`
@@ -128,7 +128,7 @@ type NewStoreInput = { name: string; slug: string; planName: string; interval: s
 export async function createStoreWithTrial(userId: string, input: NewStoreInput) {
   const name = input.name.trim()
   if (name.length < 2) return { error: "Enter your store name." }
-  if (!isTrialPackage(input.planName)) return { error: "Choose a plan to start your free month." }
+  if (!isTrialPackage(input.planName)) return { error: "Choose a plan to start your free trial." }
   const currency = STORE_CURRENCIES.includes(input.currency ?? "") ? input.currency! : "GHS"
 
   const user = await db.user.findUnique({ where: { id: userId }, select: { name: true, email: true } })

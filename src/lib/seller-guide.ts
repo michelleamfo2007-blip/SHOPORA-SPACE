@@ -7,7 +7,7 @@ export const SELLER_GUIDE: GuideSection[] = [
     items: [
       "Sign up on shopora.space or in the Shopora app.",
       "Name your store and choose its web address, e.g. yourstore.shopora.space.",
-      "Pick a plan. Your 1-month free trial starts as soon as the store is created.",
+      "Pick a plan. Your 14-day free trial starts as soon as the store is created.",
     ],
   },
   {
@@ -97,7 +97,7 @@ export const SELLER_GUIDE: GuideSection[] = [
     body: "The Shopora app for iPhone and Android has your whole dashboard: orders, products, payments, delivery, reports and more. Log in with the same email and password.",
   },
   {
-    title: "14. Your free month and billing",
+    title: "14. Your free trial and billing",
     body: "Your first month is free. After that, pay your plan by MoMo or bank transfer under Billing to keep your store open.",
   },
 ]

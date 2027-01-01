@@ -67,7 +67,7 @@ export function Navbar() {
               href="/signup"
               className="rounded-full bg-[#12100e] px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-stone-800"
             >
-              Start free month
+              Start free trial
             </Link>
           </div>
 
@@ -113,7 +113,7 @@ export function Navbar() {
               onClick={() => setOpen(false)}
               className="flex h-12 w-full items-center justify-center rounded-full bg-[#12100e] text-sm font-medium tracking-wide text-white"
             >
-              Start free month
+              Start free trial
             </Link>
           </div>
         </div>

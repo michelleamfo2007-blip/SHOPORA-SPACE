@@ -18,7 +18,7 @@ export default function PackagesPage() {
       <div className="max-w-6xl mx-auto text-center mb-10">
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Choose Your Package</h1>
         <p className="text-xl text-slate-600 max-w-2xl mx-auto mb-8">
-          Select a plan to start your 1-month free trial. You can upgrade or downgrade at any time.
+          Select a plan to start your 14-day free trial. You can upgrade or downgrade at any time.
         </p>
 
         <div className="flex items-center justify-center space-x-3 mb-8">

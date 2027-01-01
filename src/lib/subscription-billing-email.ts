@@ -15,7 +15,8 @@ export function billingReminderEmail(
   kind: BillingReminderKind,
   store: StoreLine,
   periodLabel: string,
-  endDateLabel: string
+  endDateLabel: string,
+  trialDescriptor?: string
 ) {
   const owner = store.owner
   if (!owner?.email) return null
@@ -24,6 +25,7 @@ export function billingReminderEmail(
   const trial = kind.startsWith("trial_")
   const period = trial ? "free trial" : "subscription"
   const hi = greet(owner)
+  const trialLength = trialDescriptor ? `${trialDescriptor} ` : ""
 
   const subjects: Record<BillingReminderKind, string> = {
     trial_7d: `Your Shopora trial for ${store.name} ends in 7 days`,
@@ -40,7 +42,7 @@ export function billingReminderEmail(
   const bodies: Record<BillingReminderKind, string> = {
     trial_7d: `
       <p>Hi ${hi},</p>
-      <p>Your 1-month <strong>free trial</strong> for <strong>${store.name}</strong> ends on <strong>${endDateLabel}</strong> (7 days from now).</p>
+      <p>Your ${trialLength}<strong>free trial</strong> for <strong>${store.name}</strong> ends on <strong>${endDateLabel}</strong> (7 days from now).</p>
       <p>When you're ready, submit your MoMo or bank payment in Billing so customers can keep ordering after the trial.</p>
       <p><a href="${url}">Open billing</a></p>
     `,

@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   return Response.json({ packages: TRIAL_PACKAGES, currencies: STORE_CURRENCIES })
 }
 
-/** Creates the seller's store and starts the 1-month free trial on the chosen plan. */
+/** Creates the seller's store and starts the 14-day free trial on the chosen plan. */
 export async function POST(req: Request) {
   const auth = await requireMobileVendor(req)
   if (auth.error !== undefined) return Response.json({ error: auth.error }, { status: auth.status })

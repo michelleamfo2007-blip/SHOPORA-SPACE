@@ -39,7 +39,7 @@ export function Hero({ store }: { store?: FeaturedStorefront | null }) {
               href="/signup"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-[#12100e] px-7 text-sm font-medium text-white transition-colors hover:bg-stone-800"
             >
-              Start your free month <ArrowRight className="h-4 w-4" />
+              Start your free trial <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="#app"
@@ -48,7 +48,7 @@ export function Hero({ store }: { store?: FeaturedStorefront | null }) {
               See the iOS & Android app
             </Link>
           </div>
-          <p className="mt-6 text-xs text-stone-500">1-month free trial · 0% commission · Plans from GHS 100/month</p>
+          <p className="mt-6 text-xs text-stone-500">14-day free trial · 0% commission · Plans from GHS 100/month</p>
         </motion.div>
 
         <motion.div

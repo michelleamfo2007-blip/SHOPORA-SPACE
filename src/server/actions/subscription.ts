@@ -59,7 +59,7 @@ export async function startTrialAction(planName: string, interval: string = "mon
     }
   })
 
-  // 3. Create Subscription (1-month trial)
+  // 3. Create Subscription (14-day trial for new stores)
   const endDate = await startTrialSubscription(store.id, plan.id)
 
   // 4. Send Email Notification

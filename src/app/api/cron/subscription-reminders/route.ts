@@ -3,6 +3,7 @@ import { db } from "@/lib/db"
 import { sendEmail } from "@/lib/send-email"
 import { formatBillingDate } from "@/lib/subscription"
 import { billingReminderEmail, billingReminderKind } from "@/lib/subscription-billing-email"
+import { trialPeriodDescriptor } from "@/lib/trial-period"
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -35,11 +36,22 @@ export async function GET(request: NextRequest) {
     if (!kind) continue
 
     const owner = subscription.store.members[0]?.user
-    const payload = billingReminderEmail(kind, {
-      storeId: subscription.storeId,
-      name: subscription.store.name,
-      owner: owner ? { name: owner.name, email: owner.email! } : null,
-    }, subscription.plan.name, formatBillingDate(end))
+    const trialDescriptor =
+      subscription.status === "TRIAL"
+        ? trialPeriodDescriptor(subscription.createdAt, end)
+        : undefined
+
+    const payload = billingReminderEmail(
+      kind,
+      {
+        storeId: subscription.storeId,
+        name: subscription.store.name,
+        owner: owner ? { name: owner.name, email: owner.email! } : null,
+      },
+      subscription.plan.name,
+      formatBillingDate(end),
+      trialDescriptor
+    )
 
     if (!payload) continue
 
